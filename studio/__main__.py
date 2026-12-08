@@ -1,0 +1,102 @@
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from .core import ROOT, board, project, save
+from .ark import generate
+from .render import render
+
+
+def main():
+    cli = argparse.ArgumentParser(description="15-second product ad studio")
+    sub = cli.add_subparsers(dest="command", required=True)
+    for name in ("init", "plan", "render", "generate"):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("folder", type=Path)
+        if name == "init":
+            group = cmd.add_mutually_exclusive_group(required=True)
+            group.add_argument("--product")
+            group.add_argument("--example", choices=["desk-light", "t300"])
+        if name == "generate":
+            cmd.add_argument("shot")
+            cmd.add_argument("--take", default="v1")
+            cmd.add_argument("--first", type=Path)
+            cmd.add_argument("--last", type=Path)
+            group = cmd.add_mutually_exclusive_group()
+            group.add_argument("--submit", action="store_true")
+            group.add_argument("--resume", action="store_true")
+            cmd.add_argument("--wait", type=int, default=120)
+    args = cli.parse_args()
+    folder = args.folder.resolve()
+    if args.command == "init":
+        if folder.exists():
+            raise ValueError(f"Choose a new project directory: {folder}")
+        folder.mkdir(parents=True)
+        if args.example:
+            shutil.copyfile(
+                ROOT / "examples" / args.example / "project.json",
+                folder / "project.json",
+            )
+        else:
+            shots = []
+            for sid, n, beat in (
+                ("context", 90, "使用场景"),
+                ("action", 150, "使用动作与原因"),
+                ("result", 110, "可见结果"),
+                ("hero", 100, "产品名与购买信息"),
+            ):
+                shots.append(
+                    dict(
+                        id=sid,
+                        frames=n,
+                        beat=beat,
+                        action="填写可见动作、机位和空间关系",
+                        cut="填写与邻接镜头的动作或声音连接",
+                        check="填写可观察的验收条件",
+                        file=f"shots/{sid}.mp4",
+                        inFrame=0,
+                    )
+                )
+            save(
+                folder / "project.json",
+                json.dumps(
+                    dict(
+                        product=args.product,
+                        audience="填写使用人群",
+                        benefit="填写一个有证据的卖点",
+                        evidence="填写来源与核实日期",
+                        shots=shots,
+                        layers=[],
+                        audio=[],
+                    ),
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+            )
+        for name in ("shots", "art", "audio", "references"):
+            (folder / name).mkdir()
+        print(folder / "project.json")
+        return
+    p = project(folder)
+    if args.command == "plan":
+        save(folder / "storyboard.md", board(p))
+        print(folder / "storyboard.md")
+    elif args.command == "generate":
+        generate(folder, p, args)
+    else:
+        print(render(folder, p))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
+        sys.exit(f"Studio: {err}")

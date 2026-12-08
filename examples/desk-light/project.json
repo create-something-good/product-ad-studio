@@ -1,0 +1,69 @@
+{
+  "product": "Fold Desk Light",
+  "audience": "A reader working late",
+  "benefit": "Bring the light onto the page.",
+  "evidence": "Original fictional product and artwork for a pipeline demonstration.",
+  "shots": [
+    {
+      "id": "routine",
+      "frames": 90,
+      "beat": "A reader loses their place in the dim.",
+      "action": "Medium overhead, navy desk and open book. A finger slides down the page.",
+      "cut": "Follow the finger moving toward screen left.",
+      "check": "The pool of light stays dim.",
+      "file": "shots/routine.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "switch",
+      "frames": 66,
+      "beat": "The reader taps the base.",
+      "action": "Tight on the same base. Finger descends, the button moves, then the light turns on.",
+      "cut": "Cut on finger descent. Hold the press through the light change.",
+      "check": "The button must move before the light changes.",
+      "file": "shots/switch.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "result",
+      "frames": 153,
+      "beat": "The light reaches the page.",
+      "action": "Wider view from the desk edge. The warm area settles over the book and the finger returns to a line.",
+      "cut": "Let the warm page carry the cut.",
+      "check": "The lit page and lamp both fit the frame.",
+      "file": "shots/result.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "hero",
+      "frames": 141,
+      "beat": "Fold Desk Light",
+      "action": "Side view. Settle on the lamp with room for its name on the left.",
+      "cut": "Carry the lamp silhouette into the last shot.",
+      "check": "The end title stays legible at phone size.",
+      "file": "shots/hero.mp4",
+      "inFrame": 0
+    }
+  ],
+  "layers": [
+    {
+      "file": "art/title.png",
+      "start": 309,
+      "end": 450
+    }
+  ],
+  "audio": [
+    {
+      "role": "sfx",
+      "file": "audio/press.wav",
+      "start": 124,
+      "gain": 0.7
+    },
+    {
+      "role": "music",
+      "file": "audio/score.wav",
+      "start": 0,
+      "gain": 0.55
+    }
+  ]
+}

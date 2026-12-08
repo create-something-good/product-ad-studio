@@ -1,0 +1,89 @@
+{
+  "product": "Tapo T300",
+  "audience": "A homeowner using the kitchen",
+  "benefit": "Get a phone alert when a hidden leak reaches the sensor.",
+  "evidence": "https://www.tapo.com/en/product/tapo-t300-smart-sensor",
+  "shots": [
+    {
+      "id": "cup",
+      "frames": 73,
+      "beat": "An ordinary kitchen moment.",
+      "action": "A cup meets the draining board. Establish the sink and the person.",
+      "cut": "Carry the downward motion below the sink.",
+      "check": "The sink is recognizably the same location.",
+      "file": "shots/cup.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "leak",
+      "frames": 96,
+      "beat": "Reveal the cause.",
+      "action": "At cabinet level keep the slip joint, landing point and flat sensor together. A bead grows at the seam and falls beside the sensor.",
+      "cut": "Hold the axis through contact.",
+      "check": "Check the seam, vertical path and floor contact in sequence.",
+      "file": "shots/leak.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "detect",
+      "frames": 70,
+      "beat": "Show the water reaching the sensor.",
+      "action": "Water spreads across the floor to the underside probes. Keep the casing and scale credible.",
+      "cut": "Lead into the alert only after contact.",
+      "check": "Review at full speed for an understandable trigger.",
+      "file": "shots/detect.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "phone",
+      "frames": 121,
+      "beat": "The homeowner receives the alert.",
+      "action": "Phone in hand, eyes down. Composite the readable kitchen notification on the left.",
+      "cut": "Let one chime motivate the glance.",
+      "check": "Only one notification. No voice competing with it.",
+      "file": "shots/phone.mp4",
+      "inFrame": 0
+    },
+    {
+      "id": "pack",
+      "frames": 90,
+      "beat": "Tapo T300 Â· Smart Water Leak Sensor",
+      "action": "Oblique hero view, negative space on left for official logo, full model and hub copy.",
+      "cut": "Hold the angle through the end.",
+      "check": "Read the full model and hub requirement at phone size.",
+      "file": "shots/pack.mp4",
+      "inFrame": 0
+    }
+  ],
+  "layers": [
+    {
+      "file": "art/detection.png",
+      "start": 176,
+      "end": 236
+    },
+    {
+      "file": "art/alert.png",
+      "start": 275,
+      "end": 359
+    },
+    {
+      "file": "art/ending.png",
+      "start": 360,
+      "end": 450
+    }
+  ],
+  "audio": [
+    {
+      "role": "ambience",
+      "file": "audio/master-bed.wav",
+      "start": 0,
+      "gain": 1
+    },
+    {
+      "role": "sfx",
+      "file": "audio/notification.wav",
+      "start": 275,
+      "gain": 0.9
+    }
+  ]
+}

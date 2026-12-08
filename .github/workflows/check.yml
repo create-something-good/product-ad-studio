@@ -1,0 +1,26 @@
+name: Check and render
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r requirements-demo.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m studio init work/lamp --example desk-light
+      - run: python tools/demo.py work/lamp
+      - run: python -m studio plan work/lamp
+      - run: python -m studio render work/lamp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desk-light-review
+          path: |
+            work/lamp/build/ad.mp4
+            work/lamp/build/contact.jpg
+            work/lamp/build/technical.json
