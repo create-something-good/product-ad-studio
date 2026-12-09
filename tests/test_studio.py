@@ -71,6 +71,14 @@ class ShotJobTests(unittest.TestCase):
             check(self.folder, self.product, stage, "Approved test fixture")
         prepare(self.folder, self.product)
         notes = json.loads((self.folder / "review-template.json").read_text())
+        self.product["comparison"] = dict(
+            baseline="Desk lamp", source="local:fixture", shared="Illumination",
+            difference="Folding head", proofShot="switch", observable="Hinge moves",
+            limits="No brightness comparison")
+        notes.update(upgradeReview="The hinge folds in frame.")
+        for row in notes["realism"].values():
+            row.update(scale="Desk scale", mounting="Placed on desk", light="Constant",
+                       motion="Hinge rotates", continuity="Same desk", risk="Inspect hinge")
         notes.update(scene="Same lamp", story="The lamp turns on", camera="Fixed axis")
         save(self.folder / "direction.json", json.dumps(notes))
         check(self.folder, self.product, "images", "Approved both frames for test")
@@ -241,3 +249,29 @@ class ShotJobTests(unittest.TestCase):
             save(self.folder / "build/ad.mp4", "different movie")
             with self.assertRaisesRegex(ValueError, "exact cut"):
                 check(self.folder, self.product, "cut")
+
+    def test_shared_feature_cannot_double_as_upgrade(self):
+        c = self.product["comparison"]
+        c["difference"] = c["shared"]
+        with self.assertRaisesRegex(ValueError, "common behavior"):
+            check(self.folder, self.product, "images", "Fixture")
+
+    def test_unlinked_upgrade_is_blocked(self):
+        self.product["comparison"]["proofShot"] = "absent"
+        with self.assertRaisesRegex(ValueError, "supported claim"):
+            check(self.folder, self.product, "images", "Fixture")
+
+    def test_realism_requires_each_shot_before_charge(self):
+        path = self.folder / "direction.json"
+        notes = json.loads(path.read_text())
+        del notes["realism"]["switch"]
+        save(path, json.dumps(notes))
+        self.args.submit = True
+        with patch.object(ark, "request") as api, self.assertRaisesRegex(ValueError, "each shot"):
+            self.run_job()
+        api.assert_not_called()
+
+    def test_changed_comparison_invalidates_user_signoff(self):
+        self.product["comparison"]["limits"] = "Revised evidence"
+        with self.assertRaisesRegex(ValueError, "images changed"):
+            check(self.folder, self.product, "images")

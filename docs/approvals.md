@@ -19,3 +19,25 @@
 - 填写 model 为实际使用的 ARK_MODEL。按 [生成流程](seedance.md) 完成关键帧、审查、离线 produce 用量预览。向用户同时展示图片、故事线及付费范围，获得 images 确认后再提交。
 - 回片后看每条视频，向用户展示并等待 takes 确认。剪辑后以普通消费者的视角检查商品、问题、差异、记忆点及下一步行动。在 consumer-review.json 中填 product、problem、difference、recall、nextAction 和 build/technical.json 里的 sha256。收到 cut 确认后运行 `python -m studio deliver work/item`，得到 delivery/approved.mp4。
 - .approvals 只存本地。不要把聊天记录、个人信息、凭证、生成任务回执或客户素材推送到仓库。审核签名防止误用旧记录，不能证明素材本身真实。
+
+## 真实感与型号差异检查
+
+真实感优先于镜头数量和夸张效果。开拍前列出同品牌相邻型号或可核实的现有使用方式。将共有功能和真正的升级分开，选择一个静音也有辨识度的动作证明购买价值。若没有同类 SKU，使用有来源的现有做法作为参照，不要虚构对手。没有同条件测试时，禁止生成旧款失效、具体响应时间或性能优劣的“实测”画面。
+
+在 project.json 填写 comparison，示例见下。确认图片前，打开原图、每镜首尾帧和连续分镜，在 direction.json 的 realism 下按镜头逐项记录 scale（参照物与尺寸）、mounting（安装与朝向）、light（光源与阴影）、motion（动作因果）、continuity（服装、道具和轴线）、risk（回片需再看的问题）。另填 upgradeReview，说明哪个动作传达了差异以及它不能证明什么。任一项缺失先返工。检查脚本验证记录完整性与版本，视觉真实性需导演逐镜核对。
+
+```json
+{
+  "comparison": {
+    "baseline": "Tapo T100",
+    "source": "https://www.tapo.com/en/product/smart-sensor/tapo-t100/v1/",
+    "shared": "Motion-triggered lighting",
+    "difference": "T150 supports presence sensing during quiet reading.",
+    "proofShot": "read",
+    "observable": "The reader keeps both hands on the book and the light stays on.",
+    "limits": "Illustration only. No measured timeout or staged T100 failure."
+  }
+}
+```
+
+proofShot 需关联本项目 claims 中的真实镜头 ID。可用产品页或 local: 开头的本地证据记录。回片后逐项对照，优先检查人和灯谁先动作、机身与支架是否漂移、是否额外出现了不存在的光效。自然生活场景允许有细小不完美。不要把模拟画面当作实测。

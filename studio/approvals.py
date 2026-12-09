@@ -38,8 +38,10 @@ def evidence(folder, p, stage):
         from .direction import reviewed
         from .ark import seconds
         reviewed(folder, p)
+        from .proof import validate_proof
+        validate_proof(p, json.loads(local(folder, "direction.json").read_text(encoding="utf-8-sig")))
         required(p, "model")
-        return [p["model"], digest(local(folder, "direction.json")),
+        return [p["model"], p["comparison"], digest(local(folder, "direction.json")),
                 [(s["id"], s.get("take", "v1"), seconds(s)) for s in p["shots"]]]
     if stage == "takes":
         return [verify_take(folder, shot) for shot in p["shots"]]

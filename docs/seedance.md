@@ -46,7 +46,7 @@ python -m studio keyframes work/item
 
 打开 keyframes.jpg 和 storyboard.md。横向看每镜从起点到终点是否可信，纵向看相邻镜头能否接上。检查同一人物衣着、手势、受力方向、产品比例、光线变化的原因、机位和轴线。判断运动是否有助于理解卖点。若需要修改，重做相关图片，再生成整版。
 
-把 review-template.json 复制为 direction.json，保留签名。填入 scene、story、camera 三项具体观察。画面、顺序、动作或运镜变更会使旧审查失效。单镜 generate 和整片 produce 提交都要经过检查。不要自动填通过。
+把 review-template.json 复制为 direction.json，保留签名。填入 scene、story、camera 三项具体观察，并按[真实感与型号差异检查](approvals.md#真实感与型号差异检查)完成 comparison、realism 和 upgradeReview。画面、顺序、动作或运镜变更会使旧审查失效。单镜 generate 和整片 produce 提交都要经过检查。不要自动填通过。
 
 ## 4. 生成和恢复
 
