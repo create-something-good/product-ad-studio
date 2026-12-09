@@ -107,6 +107,9 @@ def edit_segments(p):
 
 def render(folder, p):
     if p.get("production") == "seedance" or any(s["file"].startswith("takes/") for s in p["shots"]):
+        if p.get("stagedReview") or (folder / ".approvals").exists():
+            from .approvals import check
+            check(folder, p, "takes")
         reviewed(folder, p)
         for shot in p["shots"]:
             verify_take(folder, shot)

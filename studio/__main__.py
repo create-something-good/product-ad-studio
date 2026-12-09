@@ -9,14 +9,19 @@ from .ark import generate
 from .render import render
 from .production import produce
 from .direction import prepare
+from .approvals import check, STAGES
 
 
 def main():
     cli = argparse.ArgumentParser(description="15-second product ad studio")
     sub = cli.add_subparsers(dest="command", required=True)
-    for name in ("init", "plan", "render", "generate", "produce", "keyframes"):
+    for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "deliver"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
+        if name in ("confirm", "gate"):
+            cmd.add_argument("stage", choices=STAGES)
+            if name == "confirm":
+                cmd.add_argument("--reply", required=True)
         if name == "init":
             group = cmd.add_mutually_exclusive_group(required=True)
             group.add_argument("--product")
@@ -66,6 +71,7 @@ def main():
                         file=f"takes/{sid}/v1.mp4",
                         first=f"references/{sid}-first.jpg",
                         last=f"references/{sid}-last.jpg",
+                        scene="",
                         camera="",
                         prompt="",
                         take="v1",
@@ -78,6 +84,10 @@ def main():
                     dict(
                         product=args.product,
                         production="seedance",
+                        stagedReview=True,
+                        creative=dict(options={}, choice="", hook="", audienceGoal=""),
+                        model="",
+                        claims=[],
                         audience="填写使用人群",
                         benefit="填写一个有证据的卖点",
                         evidence="填写来源与核实日期",
@@ -94,7 +104,15 @@ def main():
         print(folder / "project.json")
         return
     p = project(folder)
-    if args.command == "keyframes":
+    if args.command in ("confirm", "gate"):
+        print(check(folder, p, args.stage, getattr(args, "reply", None)))
+    elif args.command == "deliver":
+        check(folder, p, "cut")
+        target = folder / "delivery" / "approved.mp4"
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(folder / "build/ad.mp4", target)
+        print(target)
+    elif args.command == "keyframes":
         prepare(folder, p)
     elif args.command == "plan":
         save(folder / "storyboard.md", board(p))

@@ -1,5 +1,7 @@
 # Product Ad Studio
 
+**[用户逐步确认](docs/approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
+
 [跨品线端到端制作手册](docs/methodology.md) · [可复制的项目工作单](docs/campaign-workbook.md)
 
 把一个产品的真实使用动作剪成 **15 秒、16:9** 的广告。脚本和分镜由创作者或 Codex 编写；命令行负责按帧组片、Seedance 全片生成与恢复、图层合成、混音和技术检查。适合多个 SKU 共用制作流程，每支片独立选故事和素材。
@@ -31,7 +33,7 @@ python -m studio render work/lamp
 1. 先做完实景图、逐镜首尾帧和分镜表，运行 `python -m studio keyframes work/item`。查看整版画面，写下空间、叙事和运镜的审查意见。
 2. `python -m studio produce work/item` 离线核查全片并列出新增秒数。缺图、替换图、文生图冒充图生图的错误声明、过期审查都会阻止正常提交。照片真实性仍须看原图与出处。
 3. 在授权范围内使用 `python -m studio produce work/item --submit --max-seconds 16`。16 是示例素材上限。首尾帧决定画幅，生成 720p，无原生音轨。
-4. 查看动作，制作独立图层与音效，运行 `python -m studio produce work/item --resume`。只恢复已有任务，完成后输出 build/ad.mp4、clean.mp4、contact.jpg、technical.json 和 review.md。使用 $review-product-ad 完成审片。
+4. 展示回片并获得用户确认，制作独立图层与音效，运行 `python -m studio produce work/item --resume`。只恢复已有任务，完成后输出 build/ad.mp4、clean.mp4、contact.jpg、technical.json 和 review.md。使用 $review-product-ad 完成审片。
 
 旧版台灯和 T300 是独立的离线剪辑示例。只修改用户已有母片时，保留原项目与素材，不必重新生成全片。
 

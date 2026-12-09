@@ -93,6 +93,8 @@ def generate(folder, p, args):
         if not args.submit:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
             return
+        from .approvals import before_submit
+        before_submit(folder, p, shot, args.take)
         if not model or not os.environ.get("ARK_API_KEY"):
             raise ValueError("Set ARK_MODEL and ARK_API_KEY before submission")
         content = [{"type": "text", "text": summary["prompt"]}]

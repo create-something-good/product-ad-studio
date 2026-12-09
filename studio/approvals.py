@@ -1,0 +1,83 @@
+"""Versioned production sign-offs. Record only an explicit decision on the shown work."""
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from .core import digest, required, save
+from .lineage import local, verify_take
+
+STAGES = ("concept", "storyboard", "images", "takes", "cut")
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def evidence(folder, p, stage):
+    if stage == "concept":
+        creative = p["creative"]
+        required(creative, "choice hook audienceGoal")
+        if (not isinstance(creative["options"], dict) or len(creative["options"]) < 2
+                or creative["choice"] not in creative["options"]
+                or any(not isinstance(v, str) or not v.strip() for v in creative["options"].values())):
+            raise ValueError("Present two creative routes and record the selected option")
+        if any(p[k].startswith("填写") for k in ("audience", "benefit", "evidence")):
+            raise ValueError("Complete the concept before approval")
+        return [p["product"], p["benefit"], p["audience"], p["evidence"], creative]
+    if stage == "storyboard":
+        for shot in p["shots"]:
+            required(shot, "scene camera prompt first last")
+        for item in p["claims"]:
+            required(item, "benefit source proof shot")
+            if item["shot"] not in {s["id"] for s in p["shots"]}:
+                raise ValueError("Link each claim to a visible shot")
+        if not p["claims"]:
+            raise ValueError("No selling point evidence")
+        return [p["claims"], [{k:v for k,v in s.items() if k not in ("take", "file")} for s in p["shots"]]]
+    if stage == "images":
+        from .direction import reviewed
+        from .ark import seconds
+        reviewed(folder, p)
+        required(p, "model")
+        return [p["model"], digest(local(folder, "direction.json")),
+                [(s["id"], s.get("take", "v1"), seconds(s)) for s in p["shots"]]]
+    if stage == "takes":
+        return [verify_take(folder, shot) for shot in p["shots"]]
+    if stage == "cut":
+        report = json.loads(local(folder, "consumer-review.json").read_text(encoding="utf-8-sig"))
+        required(report, "product problem difference recall nextAction")
+        movie = digest(local(folder, "build/ad.mp4"))
+        if report.get("sha256") != movie:
+            raise ValueError("Review this exact cut before approval")
+        return [movie, report, p, [digest(local(folder, x["file"])) for x in p["layers"] + p["audio"]]]
+    raise ValueError("Unknown review stage")
+
+
+def check(folder, p, stage, record=None):
+    previous = ""
+    for current in STAGES[:STAGES.index(stage)+1]:
+        path = folder / ".approvals" / (current + ".json")
+        if current == stage and record is not None:
+            reply = record.strip()
+            if not reply:
+                raise ValueError("An explicit user decision is required")
+            key = fingerprint([previous, evidence(folder, p, current)])
+            data = dict(stage=current, version=key, reply=reply,
+                        at=datetime.now(timezone.utc).isoformat())
+            save(path, json.dumps(data, ensure_ascii=False, indent=2))
+            return key
+        if not path.is_file():
+            raise ValueError(f"Await explicit user approval for {current}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        required(data, "reply at")
+        key = fingerprint([previous, evidence(folder, p, current)])
+        if data.get("stage") != current or data.get("version") != key:
+            raise ValueError(f"{current} changed. Get fresh user approval")
+        previous = fingerprint(data)
+    return previous
+
+
+def before_submit(folder, p, shot, take):
+    check(folder, p, "images")
+    if os.environ.get("ARK_MODEL") != p["model"] or take != shot.get("take", "v1"):
+        raise ValueError("Only the approved model and take may be submitted")

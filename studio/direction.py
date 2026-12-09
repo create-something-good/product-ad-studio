@@ -22,6 +22,8 @@ def signature(folder, p):
 
 def prepare(folder, p):
     from PIL import Image, ImageDraw, ImageOps
+    from .approvals import check
+    check(folder, p, "storyboard")
     key = signature(folder, p)
     canvas = Image.new("RGB", (1200, 260 * len(p["shots"])), "#121c25")
     draw = ImageDraw.Draw(canvas)

@@ -89,6 +89,12 @@ def board(p):
         p["evidence"],
         "",
     ]
+    if p.get("creative"):
+        c = p["creative"]
+        lines += [c["options"][c["choice"]], c["hook"], ""]
+    for claim in p.get("claims", []):
+        lines.append(f"- {claim['shot']} · {claim['benefit']} · {claim['proof']} ({claim['source']})")
+    lines.append("")
     start = 0
     for s in p["shots"]:
         end = start + s["frames"]
@@ -96,6 +102,7 @@ def board(p):
             [
                 f"## {start / FPS:.2f}–{end / FPS:.2f}s · {s['id']}",
                 "",
+                s.get("scene", ""),
                 s["beat"],
                 "",
                 s["action"],

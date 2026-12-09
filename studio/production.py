@@ -49,6 +49,11 @@ def produce(folder, p, args):
         return
     if pending and (not args.submit or pending > args.max_seconds):
         raise ValueError("No submission. Check unsubmitted shots and --max-seconds.")
+    if pending:
+        from .approvals import before_submit
+        for job, shot in zip(jobs, p["shots"]):
+            if job.submit:
+                before_submit(folder, p, shot, job.take)
     if pending and not (os.environ.get("ARK_API_KEY") and os.environ.get("ARK_MODEL")):
         raise ValueError("Set ARK_API_KEY and ARK_MODEL in the calling process")
     for job in jobs:
@@ -61,6 +66,12 @@ def produce(folder, p, args):
         raise ValueError("Generation pending. Run produce --resume later.")
     for shot in p["shots"]:
         verify_take(folder, shot)
+    if p.get("stagedReview") or (folder / ".approvals").exists():
+        from .approvals import check
+        if not (folder / ".approvals/takes.json").is_file():
+            print("Review all generated takes with the user before editing.")
+            return
+        check(folder, p, "takes")
     if not p["layers"]:
         print("Takes ready. Inspect movement, add benefit and product layers, then run produce --resume.")
         return

@@ -3,6 +3,7 @@ import json
 from PIL import Image
 from studio.core import digest, save
 from studio.direction import prepare
+from studio.approvals import check
 from studio.production import produce
 import tempfile
 import unittest
@@ -60,10 +61,19 @@ class ShotJobTests(unittest.TestCase):
         for shot in self.product["shots"]:
             shot.update(first=ref.name, last=last.name, camera="fixed", prompt="Hold",
                         file=f"takes/{shot['id']}/v1.mp4")
+        self.product.update(model="test-model", stagedReview=True,
+                            creative=dict(choice="A", options={"A":"Reading","B":"Writing"},
+                                          hook="Dark page", audienceGoal="Read at night"),
+                            claims=[dict(benefit="Light", source="Fixture", proof="Page lit", shot="switch")])
+        for shot in self.product["shots"]:
+            shot["scene"] = "Desk"
+        for stage in ("concept", "storyboard"):
+            check(self.folder, self.product, stage, "Approved test fixture")
         prepare(self.folder, self.product)
         notes = json.loads((self.folder / "review-template.json").read_text())
         notes.update(scene="Same lamp", story="The lamp turns on", camera="Fixed axis")
         save(self.folder / "direction.json", json.dumps(notes))
+        check(self.folder, self.product, "images", "Approved both frames for test")
         self.args = argparse.Namespace(
             shot="switch",
             take="v1",
@@ -168,7 +178,7 @@ class ShotJobTests(unittest.TestCase):
 
     def test_reused_first_frame_blocked_at_board(self):
         self.product["shots"][0]["last"] = "first.png"
-        with self.assertRaisesRegex(ValueError, "separate"):
+        with self.assertRaisesRegex(ValueError, "changed"):
             prepare(self.folder, self.product)
 
     def test_mismatched_edit_length_rejected(self):
@@ -176,3 +186,58 @@ class ShotJobTests(unittest.TestCase):
         self.product["edits"] = {"switch": [{"frames": 1}]}
         with self.assertRaisesRegex(ValueError, "exactly"):
             list(edit_segments(self.product))
+
+    def test_director_review_does_not_authorize_paid_video(self):
+        (self.folder / ".approvals/images.json").unlink()
+        self.args.submit = True
+        self.args.max_seconds = 60
+        with patch.object(ark, "request") as api:
+            for action in (self.run_job, lambda: produce(self.folder, self.product, self.args)):
+                with self.assertRaisesRegex(ValueError, "approval for images"):
+                    action()
+        api.assert_not_called()
+
+    def test_no_jump_to_later_approval(self):
+        (self.folder / ".approvals/concept.json").unlink()
+        with self.assertRaisesRegex(ValueError, "approval for concept"):
+            check(self.folder, self.product, "images", "Test approval")
+        with self.assertRaisesRegex(ValueError, "approval for concept"):
+            prepare(self.folder, self.product)
+
+    def test_take_or_model_switch_requires_new_approval(self):
+        self.args.submit = True
+        with patch.object(ark, "request") as api:
+            self.args.take = "retake"
+            with self.assertRaisesRegex(ValueError, "approved model"):
+                self.run_job()
+            self.args.take = "v1"
+            with patch.dict("os.environ", {"ARK_MODEL":"another-model"}):
+                with self.assertRaisesRegex(ValueError, "approved model"):
+                    self.run_job()
+        api.assert_not_called()
+
+    def test_no_empty_response_or_stale_confirmation(self):
+        with self.assertRaisesRegex(ValueError, "explicit"):
+            check(self.folder, self.product, "images", "  ")
+        check(self.folder, self.product, "concept", "Test change")
+        with self.assertRaisesRegex(ValueError, "storyboard changed"):
+            check(self.folder, self.product, "images")
+
+    def test_unapproved_takes_block_render(self):
+        from studio.render import render
+        with self.assertRaisesRegex(ValueError, "approval for takes"):
+            render(self.folder, self.product)
+
+    def test_cut_approval_binds_exported_bytes(self):
+        save(self.folder / "build/ad.mp4", "fixture movie")
+        report = dict(product="Lamp", problem="Dark desk", difference="Small",
+                      recall="Light", nextAction="View", sha256=digest(self.folder / "build/ad.mp4"))
+        save(self.folder / "consumer-review.json", json.dumps(report))
+        self.product.update(audio=[], layers=[])
+        with patch("studio.approvals.verify_take", return_value={"sha256":"test"}):
+            check(self.folder, self.product, "takes", "Test approval")
+            check(self.folder, self.product, "cut", "Test approval")
+            check(self.folder, self.product, "cut")
+            save(self.folder / "build/ad.mp4", "different movie")
+            with self.assertRaisesRegex(ValueError, "exact cut"):
+                check(self.folder, self.product, "cut")
