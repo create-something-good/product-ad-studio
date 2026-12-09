@@ -99,6 +99,7 @@ def board(p):
                 s["beat"],
                 "",
                 s["action"],
+                s.get("camera", ""),
                 "",
                 "接剪 · " + s["cut"],
                 "",

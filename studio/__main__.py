@@ -7,18 +7,26 @@ from pathlib import Path
 from .core import ROOT, board, project, save
 from .ark import generate
 from .render import render
+from .production import produce
+from .direction import prepare
 
 
 def main():
     cli = argparse.ArgumentParser(description="15-second product ad studio")
     sub = cli.add_subparsers(dest="command", required=True)
-    for name in ("init", "plan", "render", "generate"):
+    for name in ("init", "plan", "render", "generate", "produce", "keyframes"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
         if name == "init":
             group = cmd.add_mutually_exclusive_group(required=True)
             group.add_argument("--product")
             group.add_argument("--example", choices=["desk-light", "t300"])
+        if name == "produce":
+            group = cmd.add_mutually_exclusive_group()
+            group.add_argument("--submit", action="store_true")
+            group.add_argument("--resume", action="store_true")
+            cmd.add_argument("--max-seconds", type=int, default=0)
+            cmd.add_argument("--wait", type=int, default=600)
         if name == "generate":
             cmd.add_argument("shot")
             cmd.add_argument("--take", default="v1")
@@ -55,7 +63,12 @@ def main():
                         action="填写可见动作、机位和空间关系",
                         cut="填写与邻接镜头的动作或声音连接",
                         check="填写可观察的验收条件",
-                        file=f"shots/{sid}.mp4",
+                        file=f"takes/{sid}/v1.mp4",
+                        first=f"references/{sid}-first.jpg",
+                        last=f"references/{sid}-last.jpg",
+                        camera="",
+                        prompt="",
+                        take="v1",
                         inFrame=0,
                     )
                 )
@@ -64,6 +77,7 @@ def main():
                 json.dumps(
                     dict(
                         product=args.product,
+                        production="seedance",
                         audience="填写使用人群",
                         benefit="填写一个有证据的卖点",
                         evidence="填写来源与核实日期",
@@ -80,9 +94,13 @@ def main():
         print(folder / "project.json")
         return
     p = project(folder)
-    if args.command == "plan":
+    if args.command == "keyframes":
+        prepare(folder, p)
+    elif args.command == "plan":
         save(folder / "storyboard.md", board(p))
         print(folder / "storyboard.md")
+    elif args.command == "produce":
+        produce(folder, p, args)
     elif args.command == "generate":
         generate(folder, p, args)
     else:

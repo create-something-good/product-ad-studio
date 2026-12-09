@@ -2,6 +2,8 @@
 
 import argparse
 import array
+import os
+import json
 import math
 import subprocess
 import sys
@@ -127,6 +129,11 @@ def build(folder):
     draw.text((106, 356), "Fold Desk Light", font=font(82), fill="#ffebcd")
     draw.text((110, 470), "Light for the page.", font=font(43), fill="#e1ece7")
     title.save(folder / "art/title.png")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        # Exercise the silent autoplay export in CI without synthesizing a score.
+        p["audio"] = []
+        (folder / "project.json").write_text(json.dumps(p, indent=2), encoding="utf-8")
+        return
     sound(
         folder / "audio/press.wav",
         0.15,

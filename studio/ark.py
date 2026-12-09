@@ -8,7 +8,8 @@ import shutil
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
+from .direction import reviewed
+from .lineage import check_frames, record_download
 from .core import FPS, digest, save, stream
 
 API = "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks"
@@ -32,8 +33,12 @@ def request(task="", payload=None):
         with urllib.request.urlopen(req, timeout=60) as result:
             return json.load(result)
     except urllib.error.HTTPError as err:
+        try:
+            detail = json.loads(err.read()).get("error", {})
+        except (ValueError, AttributeError):
+            detail = {}
         raise ValueError(
-            f"Ark HTTP {err.code}. Review request/model access in the Ark console."
+            f"Ark HTTP {err.code} {detail.get('code')}: {str(detail.get('message')).replace(token, '[redacted]')[:300]}"
         ) from None
 
 
@@ -47,18 +52,33 @@ def reference(file):
     return f"data:{mime};base64," + base64.b64encode(file.read_bytes()).decode()
 
 
+def seconds(shot):
+    minimum = max(4, (shot["frames"] + shot.get("inFrame", 0) + FPS - 1) // FPS)
+    value = shot.get("generateSeconds", minimum)
+    if type(value) is not int or value < minimum:
+        raise ValueError("Generation duration does not cover the selected edit")
+    return value
+
+
 def generate(folder, p, args):
     shot = next((s for s in p["shots"] if s["id"] == args.shot), None)
     if not shot or not re.fullmatch(r"[a-zA-Z0-9_-]+", args.take):
         raise ValueError("Unknown shot or invalid take name")
     state = folder / ".ark" / shot["id"] / args.take
     video = folder / "takes" / shot["id"] / (args.take + ".mp4")
-    duration = max(4, (shot["frames"] + FPS - 1) // FPS)
+    duration = seconds(shot)
     if not args.resume:
         if not args.first or not args.first.is_file():
             raise ValueError("Provide --first path/to/reference.png")
+        key = reviewed(folder, p)
+        if not args.last or any(frame.resolve() != (folder / shot[role]).resolve()
+                                for frame, role in ((args.first, "first"), (args.last, "last"))):
+            raise ValueError("Use both reviewed first and last frames")
+        lineage = check_frames(folder, args.first, args.last)
         model = os.environ.get("ARK_MODEL", "")
         summary = {
+            "direction": key,
+            "lineage": lineage,
             "model": model or "<set ARK_MODEL>",
             "shot": shot["id"],
             "duration": duration,
@@ -87,7 +107,7 @@ def generate(folder, p, args):
                 )
         # Exclusive creation prevents duplicate paid requests even after a network timeout.
         state.parent.mkdir(parents=True, exist_ok=True)
-        if state.exists():
+        if state.exists() or video.exists():
             raise ValueError(
                 "Take already reserved. Use --resume; inspect Ark console if task ID is missing."
             )
@@ -99,7 +119,6 @@ def generate(folder, p, args):
                 "content": content,
                 "resolution": "720p",
                 "duration": duration,
-                "ratio": "16:9",
                 "generate_audio": False,
                 "watermark": False,
             }
@@ -135,9 +154,10 @@ def generate(folder, p, args):
                 ):
                     shutil.copyfileobj(src, dst)
                 _, length = stream(temp, "video")
-                if length + 0.001 < shot["frames"] / FPS:
+                if length + 0.001 < (shot["frames"] + shot.get("inFrame", 0)) / FPS:
                     raise ValueError("Generated take shorter than cut")
                 temp.replace(video)
+            record_download(state, task, video, status)
             print(video)
             return
         if phase not in ("queued", "running", "pending"):

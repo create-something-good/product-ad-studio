@@ -1,0 +1,61 @@
+{
+  "product": "Tapo T150 Smart Human Presence Sensor",
+  "audience": "People who use smart lights in their home office.",
+  "benefit": "The desk light stays on while you sit still and can turn off after you leave.",
+  "evidence": "Tapo T150 global English product page, presence sensing and lighting automation, 2026-12-08. https://www.tapo.com/en/product/tapo-t150-smart-sensor",
+  "shots": [
+    {
+      "id": "room",
+      "frames": 342,
+      "beat": "Walk in. Settle in. Your light stays on until you leave.",
+      "action": "A person walks into the office. The lamp turns on. They sit quietly at the screen, then leave. The light turns off after the room is empty.",
+      "prompt": "Single locked 12-second continuous realistic shot of this exact home office. A fictional adult man in a plain dark green pullover enters from the left immediately. As he enters, the desk lamp right of the monitor switches ON automatically and casts warm gold light onto the wall and table. He never touches the lamp. By 3 seconds he sits in the existing chair facing the monitor, viewed from behind. From second 3 to 8 he sits quietly watching the screen, almost motionless, with natural breathing. The lamp is steadily ON. At 8 seconds he stands up smoothly and walks out of frame to the left. The lamp stays on until he is completely gone. At second 11 it turns OFF, returning to the empty blue room. No cuts, no camera movement. Keep the tiny white sensor above the monitor fixed to the wall. Preserve the actual room geometry, furniture and props.",
+      "check": "Keep the lamp on throughout the seated pause. Only the desk lamp changes, never the window or camera.",
+      "cut": "Cut to the sensor after the room goes dark.",
+      "file": "takes/room/v1.mp4",
+      "inFrame": 12,
+      "first": "references/office.jpg",
+      "last": "references/away.jpg",
+      "take": "v1",
+      "middle": "references/seated.jpg",
+      "camera": "Locked wide at desk height. Enter from frame left, sit facing right and exit left. Cut closer during the pause. Return wide before he stands."
+    },
+    {
+      "id": "hero",
+      "frames": 108,
+      "beat": "Tapo T150 | Smart Human Presence Sensor",
+      "action": "A subtle live-action lens push toward this stationary wall sensor, barely perceptible, then a confident hold. Warm side light rolls gently across its original matte white shell. The background stays a soft warm brown on the left. Maintain the exact small printed tapo mark, dot, seam and frosted dome.",
+      "prompt": "A subtle live-action lens push toward this stationary wall sensor, barely perceptible, then a confident hold. Warm side light rolls gently across its original matte white shell. The background stays a soft warm brown on the left. Maintain the exact small printed tapo mark, dot, seam and frosted dome.",
+      "check": "The entire unit stays in the right half, sharp and still, with no added graphics.",
+      "cut": "Hold the complete product name and setup requirements.",
+      "file": "takes/hero/v1.mp4",
+      "inFrame": 0,
+      "first": "references/sensor.jpg",
+      "take": "v1",
+      "last": "references/closer.jpg",
+      "camera": "A slow push toward the mounted product. Leave the left half open for copy. Treat this as a separate beauty shot."
+    }
+  ],
+  "layers": [],
+  "audio": [],
+  "production": "seedance",
+  "edits": {
+    "room": [
+      {
+        "frames": 99
+      },
+      {
+        "frames": 117,
+        "crop": [
+          1024,
+          576,
+          80,
+          42
+        ]
+      },
+      {
+        "frames": 126
+      }
+    ]
+  }
+}

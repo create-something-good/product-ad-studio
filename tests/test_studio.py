@@ -1,4 +1,9 @@
 import argparse
+import json
+from PIL import Image
+from studio.core import digest, save
+from studio.direction import prepare
+from studio.production import produce
 import tempfile
 import unittest
 from pathlib import Path
@@ -41,12 +46,29 @@ class ShotJobTests(unittest.TestCase):
         self.folder = Path(temp.name)
         self.product = project(ROOT / "examples" / "desk-light")
         ref = self.folder / "first.png"
-        ref.write_bytes(b"input fixture")
+        last = self.folder / "last.png"
+        source = self.folder / "source.png"
+        records = {}
+        Image.new("RGB", (160, 90), "gray").save(source)
+        for file, color in [(ref, "blue"), (last, "green")]:
+            Image.new("RGB", (160, 90), color).save(file)
+            records[file.name] = dict(source="source.png", origin="test fixture", sourceKind="scene-photo",
+                                      sourceSha256=digest(source), method="image-to-image", editTool="fixture",
+                                      editPrompt=color, frameSha256=digest(file), reviewed=True)
+        save(self.folder / "references/lineage.json", json.dumps(records))
+        self.product["production"] = "seedance"
+        for shot in self.product["shots"]:
+            shot.update(first=ref.name, last=last.name, camera="fixed", prompt="Hold",
+                        file=f"takes/{shot['id']}/v1.mp4")
+        prepare(self.folder, self.product)
+        notes = json.loads((self.folder / "review-template.json").read_text())
+        notes.update(scene="Same lamp", story="The lamp turns on", camera="Fixed axis")
+        save(self.folder / "direction.json", json.dumps(notes))
         self.args = argparse.Namespace(
             shot="switch",
             take="v1",
             first=ref,
-            last=None,
+            last=last,
             submit=False,
             resume=False,
             wait=0,
@@ -75,6 +97,8 @@ class ShotJobTests(unittest.TestCase):
             payload = api.call_args_list[0].kwargs["payload"]
             self.assertEqual(payload["content"][1]["role"], "first_frame")
             self.assertEqual(payload["duration"], 4)
+            self.assertEqual(payload["content"][2]["role"], "last_frame")
+            self.assertNotIn("ratio", payload)
             self.assertFalse(payload["generate_audio"])
         with patch.object(ark, "request") as api:
             with self.assertRaisesRegex(ValueError, "reserved"):
@@ -94,3 +118,61 @@ class ShotJobTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reserved"):
                 self.run_job()
             api.assert_not_called()
+
+    def test_new_direction_invalidates_review_before_charge(self):
+        self.product["shots"][-1]["camera"] = "Dolly"
+        self.args.submit = True
+        with patch.object(ark, "request") as api, self.assertRaisesRegex(ValueError, "changed"):
+            self.run_job()
+        api.assert_not_called()
+
+    def test_no_single_frame_or_substituted_input(self):
+        self.args.submit = True
+        with patch.object(ark, "request") as api:
+            for last in (None, self.args.first):
+                self.args.last = last
+                with self.assertRaises(ValueError):
+                    self.run_job()
+        api.assert_not_called()
+
+    def test_changed_source_blocks_all_shots(self):
+        (self.folder / "source.png").write_bytes(b"changed")
+        with patch.object(ark, "request") as api, self.assertRaisesRegex(ValueError, "changed"):
+            produce(self.folder, self.product, self.args)
+        api.assert_not_called()
+
+    def test_cap_and_resume_cannot_submit(self):
+        self.args.max_seconds = 1
+        with patch.object(ark, "request") as api:
+            for self.args.submit, self.args.resume in [(True, False), (False, True)]:
+                with self.assertRaisesRegex(ValueError, "No submission"):
+                    produce(self.folder, self.product, self.args)
+        api.assert_not_called()
+
+    def test_missing_review_never_calls_provider(self):
+        (self.folder / "direction.json").unlink()
+        self.args.submit = True
+        with patch.object(ark, "request") as api, self.assertRaises(ValueError):
+            self.run_job()
+        api.assert_not_called()
+
+    def test_text_only_lineage_never_calls_provider(self):
+        manifest = self.folder / "references/lineage.json"
+        data = json.loads(manifest.read_text())
+        data["last.png"]["method"] = "text-to-image"
+        save(manifest, json.dumps(data))
+        self.args.submit = True
+        with patch.object(ark, "request") as api, self.assertRaises(ValueError):
+            self.run_job()
+        api.assert_not_called()
+
+    def test_reused_first_frame_blocked_at_board(self):
+        self.product["shots"][0]["last"] = "first.png"
+        with self.assertRaisesRegex(ValueError, "separate"):
+            prepare(self.folder, self.product)
+
+    def test_mismatched_edit_length_rejected(self):
+        from studio.render import edit_segments
+        self.product["edits"] = {"switch": [{"frames": 1}]}
+        with self.assertRaisesRegex(ValueError, "exactly"):
+            list(edit_segments(self.product))

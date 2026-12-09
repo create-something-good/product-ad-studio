@@ -1,6 +1,9 @@
 """Cache trimmed shots and assembled picture independently from the final mix."""
 
 import hashlib
+import shutil
+from .lineage import verify_take
+from .direction import reviewed
 import json
 import tempfile
 from pathlib import Path
@@ -79,7 +82,36 @@ def review(folder, p, movie):
     )
 
 
+def join_clean(path, clips):
+    listing = path.parent / "clean.txt"
+    save(listing, "".join(f"file '../{clip.name}'\n" for clip in clips))
+    ff("-f", "concat", "-safe", "0", "-i", listing, "-c:v", "copy", "-an", path)
+
+
+def edit_segments(p):
+    for s in p["shots"]:
+        offset = 0
+        for part in p.get("edits", {}).get(s["id"], [{"frames": s["frames"]}]):
+            n = part["frames"]
+            crop = part.get("crop")
+            if type(n) is not int or n <= 0 or (crop and (
+                len(crop) != 4 or any(type(x) is not int or x < 0 or x % 2 for x in crop)
+                or not crop[0] or crop[0] * 9 != crop[1] * 16
+            )):
+                raise ValueError("Invalid edit segment")
+            yield dict(s, frames=n, inFrame=s.get("inFrame", 0)+offset, crop=crop)
+            offset += n
+        if offset != s["frames"]:
+            raise ValueError("Edit segments must cover the shot exactly")
+
+
 def render(folder, p):
+    if p.get("production") == "seedance" or any(s["file"].startswith("takes/") for s in p["shots"]):
+        reviewed(folder, p)
+        for shot in p["shots"]:
+            verify_take(folder, shot)
+        if not p["layers"]:
+            raise ValueError("Add a product name and benefit overlay before the review export.")
     out = folder / "build"
     cached = out / "cache"
     cached.mkdir(parents=True, exist_ok=True)
@@ -103,13 +135,16 @@ def render(folder, p):
         "-threads",
         "4",
     ]
-    for s in p["shots"]:
+    for s in edit_segments(p):
         src = folder / s["file"]
         _, duration = stream(src, "video")
         start = s.get("inFrame", 0)
         if duration + 0.0001 < (start + s["frames"]) / FPS:
             raise ValueError(f"Clip too short for {s['id']}: {src}")
         vf = "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1"
+        if s.get("crop"):
+            w, h, x, y = s["crop"]
+            vf = f"crop={w}:{h}:{x}:{y}," + vf
         clips.append(
             cache(
                 cached,
@@ -167,6 +202,8 @@ def render(folder, p):
         else:
             ff(*inputs, "-c:v", "copy", "-an", path)
 
+    clean = cache(cached, "clean", [c.name for c in clips], lambda path: join_clean(path, clips))
+    shutil.copyfile(clean, out / "clean.mp4")
     pic = cache(
         cached,
         "picture-v1",
