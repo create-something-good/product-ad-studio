@@ -85,6 +85,10 @@ python -m studio render work/t300
 
 导入器读取 master.mp4、alert.png、ending-v2.png，在本地重建分镜选段和分轨。Git 仓库包含配置与代码；客户母片、Logo、凭证和工作目录留在本机。
 
+## 产品卖点与差异怎么拍
+
+先把购买理由转成能拍出来的动作和结果，再决定用全屏、分屏还是局部标注。T300 实剪案例记录了如何展示顶部滴水与底部积水两种检测方式，以及放大镜对位、声音取舍和片尾简化。 [制作方法](.agents/skills/product-ad-director/references/product-proof.md) · [T300 实剪复盘](docs/t300-creative-review.md)
+
 ## 技能来源与验证
 
 - 本仓库的 [product-ad-director](.agents/skills/product-ad-director/SKILL.md) 和 [review-product-ad](.agents/skills/review-product-ad/SKILL.md) 是为该项目编写的技能。前者调度脚本、分镜与声音，后者输出带时间码的修改意见。
