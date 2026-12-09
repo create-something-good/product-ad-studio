@@ -1,5 +1,7 @@
 # Product Ad Studio
 
+[跨品线端到端制作手册](docs/methodology.md) · [可复制的项目工作单](docs/campaign-workbook.md)
+
 把一个产品的真实使用动作剪成 **15 秒、16:9** 的广告。脚本和分镜由创作者或 Codex 编写；命令行负责按帧组片、可选的 Seedance 单镜头生成、图层合成、混音和技术检查。适合多个 SKU 共用制作流程，每支片独立选故事和素材。
 
 [观看可复现的台灯演示](docs/demo.mp4) · [查看逐镜审片图](docs/demo-contact.jpg) · [Tapo T300 分镜配置](examples/t300/project.json)
