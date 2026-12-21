@@ -276,18 +276,66 @@ class ShotJobTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approval for takes"):
             render(self.folder, self.product)
 
-    def test_cut_approval_binds_exported_bytes(self):
+    def completed_inspection(self):
         save(self.folder / "build/ad.mp4", "fixture movie")
-        from studio.inspection import template, validate
+        from studio.inspection import template
         audit = template(self.folder, self.product)
+        for claim in audit["benefitProof"]:
+            claim.update(triggerFrame=9, resultFrame=15, visualProof="Hinge moves and page brightens",
+                         phoneCheck="Hinge and pool of light visible")
         for row in audit["segments"]:
-            row.update(visibility="inScene", observation="Lamp on table", connection="Hand movement",
+            row.update(scale="close", pacing="Grip releases without a pause", surroundings="Desk edge stable",
+                       overlayCheck="Title clears hand", visibility="inScene",
+                       observation="Lamp on table", connection="Hand movement",
                        anchor="desk", positionScale="stable", shapeDetails="base intact",
                        provenance="generated in take", passed=True)
         audit["endCard"].update(logoSource="brand.svg", displayName=self.product["product"],
                                 conditions="none", motion="locked", passed=True)
+        return audit
+
+    def test_benefit_frames_and_mobile_proof(self):
+        from studio.inspection import validate
+        audit = self.completed_inspection()
+        row = audit["benefitProof"][0]
+        for change in (dict(resultFrame=8), dict(triggerFrame=True), dict(resultFrame=450),
+                       dict(phoneCheck=" "), dict(visualProof=""), dict(benefit="different")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate(self.folder, self.product, dict(audit, benefitProof=[
+                    dict(row, **change), *audit["benefitProof"][1:]]))
+        with self.assertRaisesRegex(ValueError, "core benefit"):
+            validate(self.folder, self.product, dict(audit, benefitProof=[]))
+        row.update(triggerFrame=449, resultFrame=449)
+        validate(self.folder, self.product, audit)
+
+    def test_wide_exception_is_tied_to_approved_frames(self):
+        from studio.inspection import validate
+        shot = self.product["shots"][0]
+        self.product["edits"] = {shot["id"]: [dict(frames=8), dict(frames=shot["frames"]-8)]}
+        audit = self.completed_inspection()
+        audit["segments"][0]["scale"] = "wide"
+        with self.assertRaisesRegex(ValueError, "Wide shot"):
+            validate(self.folder, self.product, audit)
+        shot["framing"] = [dict(scale="wide", frames=8, wideApproval="Approved overview"),
+                           dict(scale="close", frames=shot["frames"]-8)]
+        totals = validate(self.folder, self.product, audit)
+        self.assertEqual((totals["wide"], totals["close"]), (8, 442))
+        audit["segments"][1]["scale"] = "wide"
+        with self.assertRaisesRegex(ValueError, "frame 8"):
+            validate(self.folder, self.product, audit)
+
+    def test_legacy_review_is_readable_but_not_a_new_signoff(self):
+        from studio.inspection import validate
+        audit = self.completed_inspection()
+        del audit["benefitProof"]
+        validate(self.folder, self.product, audit, strict=False)
+        with self.assertRaisesRegex(ValueError, "core benefit"):
+            validate(self.folder, self.product, audit)
+
+    def test_cut_approval_binds_exported_bytes(self):
+        from studio.inspection import validate
+        audit = self.completed_inspection()
         save(self.folder / "inspection.json", json.dumps(audit))
-        for field in ("shapeDetails", "passed", "anchor", "positionScale"):
+        for field in ("shapeDetails", "passed", "anchor", "positionScale", "pacing", "surroundings", "overlayCheck"):
             value = audit["segments"][0].pop(field)
             with self.assertRaises(ValueError):
                 validate(self.folder, self.product, audit)
@@ -302,6 +350,11 @@ class ShotJobTests(unittest.TestCase):
         self.product.update(audio=[], layers=[])
         with patch("studio.approvals.verify_take", return_value={"sha256":"test"}):
             check(self.folder, self.product, "takes", "Test approval")
+            save(self.folder / "inspection.json", json.dumps(dict(audit, benefitProof=[])))
+            with self.assertRaisesRegex(ValueError, "core benefit"):
+                check(self.folder, self.product, "cut", "Incomplete review")
+            self.assertFalse((self.folder / ".approvals/cut.json").exists())
+            save(self.folder / "inspection.json", json.dumps(audit))
             check(self.folder, self.product, "cut", "Test approval")
             check(self.folder, self.product, "cut")
             save(self.folder / "build/ad.mp4", "different movie")

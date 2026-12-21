@@ -1,5 +1,7 @@
 """Build a blank human inspection record for the actual edit boundaries."""
-from .core import digest, required
+import json
+from .core import TOTAL, digest, integer, required
+from .lineage import local
 from .render import edit_segments
 
 
@@ -9,13 +11,59 @@ def template(folder, project):
     for segment in edit_segments(project):
         end = start + segment["frames"]
         rows.append(dict(shot=segment["id"], start=start, endExclusive=end,
-                         visibility="", observation="", connection="", passed=False))
+                         visibility="", observation="", connection="", passed=False,
+                         scale="", pacing="", surroundings="", overlayCheck=""))
         start = end
-    return dict(sha256=digest(folder / "build/ad.mp4"), segments=rows,
+    proof = [dict(benefit=c["benefit"], triggerFrame=None, resultFrame=None,
+                  visualProof="", phoneCheck="")
+             for c in project.get("claims", []) if c.get("supporting") is not True]
+    return dict(sha256=digest(folder / "build/ad.mp4"), segments=rows, benefitProof=proof,
                 endCard=dict(logoSource="", displayName="", conditions="", motion="", passed=False))
 
 
-def validate(folder, project, audit):
+def review_details(project, audit, expected):
+    """Check recorded observations. The editor must still watch the export."""
+    totals = dict.fromkeys(("wide", "medium", "close", "macro"), 0)
+    approved_wide = set()
+    offset = 0
+    for shot in project["shots"]:
+        pos = offset
+        for part in shot.get("framing", []):
+            end = pos + part["frames"]
+            if part["scale"] == "wide" and str(part.get("wideApproval") or "").strip():
+                approved_wide.update(range(pos, min(end, offset + shot["frames"])))
+            pos = end
+        offset += shot["frames"]
+    for row in audit["segments"]:
+        required(row, "scale pacing surroundings overlayCheck")
+        start, end = row["start"], row["endExclusive"]
+        scale = row["scale"]
+        if scale not in totals:
+            raise ValueError(f"Invalid framing scale at frame {start}")
+        if scale == "wide" and not approved_wide.issuperset(range(start, end)):
+            raise ValueError(f"Wide shot outside approved interval at frame {start}")
+        totals[scale] += end - start
+    proof = audit.get("benefitProof")
+    claims = expected["benefitProof"]
+    if not isinstance(proof, list) or len(proof) != len(claims):
+        raise ValueError("Review each core benefit on the final timeline")
+    for row, claim in zip(proof, claims):
+        if not isinstance(row, dict) or row.get("benefit") != claim["benefit"]:
+            raise ValueError("Match benefitProof to the approved core benefits in order")
+        required(row, "visualProof phoneCheck")
+        trigger, result = row.get("triggerFrame"), row.get("resultFrame")
+        if not integer(trigger, 0, TOTAL - 1) or not integer(result, trigger, TOTAL - 1):
+            raise ValueError(f"Check trigger and result frames for {claim['benefit']}")
+    return totals
+
+
+def read_review(folder, project, *, strict):
+    audit = json.loads(local(folder, "inspection.json").read_text(encoding="utf-8-sig"))
+    totals = validate(folder, project, audit, strict=strict)
+    return audit, totals
+
+
+def validate(folder, project, audit, *, strict=True):
     expected = template(folder, project)
     if not isinstance(audit, dict) or audit.get("sha256") != expected["sha256"]:
         raise ValueError("Run audit for this export and complete visual inspection")
@@ -36,3 +84,5 @@ def validate(folder, project, audit):
     required(card, "logoSource displayName conditions motion")
     if card["displayName"] != project.get("displayName", project["product"]):
         raise ValueError("Use the full project product name")
+    if strict:
+        return review_details(project, audit, expected)

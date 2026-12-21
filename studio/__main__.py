@@ -4,7 +4,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from .core import ROOT, board, project, save
+from .core import FPS, ROOT, board, project, save
 from .ark import generate
 from .render import render
 from .production import produce
@@ -18,6 +18,9 @@ def main():
     for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "audit", "deliver"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
+        if name == "audit":
+            cmd.add_argument("--check", action="store_true",
+                             help="Validate inspection.json without recording approval")
         if name in ("confirm", "gate"):
             cmd.add_argument("stage", choices=STAGES)
             if name == "confirm":
@@ -108,7 +111,13 @@ def main():
     if args.command in ("confirm", "gate"):
         print(check(folder, p, args.stage, getattr(args, "reply", None)))
     elif args.command == "audit":
-        from .inspection import template
+        from .inspection import read_review, template
+        if args.check:
+            _, totals = read_review(folder, p, strict=True)
+            print("Reviewed framing · " + " / ".join(
+                f"{scale} {frames / FPS:.2f}s" for scale, frames in totals.items()))
+            print("Inspection record complete. No approval recorded.")
+            return
         target = folder / "inspection.template.json"
         save(target, json.dumps(template(folder, p), ensure_ascii=False, indent=2))
         print(target)

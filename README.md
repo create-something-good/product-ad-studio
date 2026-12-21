@@ -4,7 +4,7 @@ Start with [two or three buying reasons and a plan for motion](docs/benefits-and
 
 For every product, [choose recorded music licensed for free commercial advertising](docs/music.md). The renderer supports trimming, fades and automatic level changes around effects. Keep the source and dated permission records in the local project.
 
-[逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json 后再确认 cut。
+[五个 Hook 的逐项判断与返工方法](docs/shot-review.md) · [逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json，再用 `python -m studio audit work/item --check` 预检。展示后等待用户确认 cut。
 
 **[用户逐步确认](docs/approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
 

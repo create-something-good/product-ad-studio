@@ -2,6 +2,8 @@
 
 Use this workflow for every product line and every recut in this repository.
 
+Apply the [five review hooks](docs/shot-review.md) to the actual footage. Start with real-world detail shots. Verify the mechanism, physical scale, action timing and background before adding effects. Run `python -m studio audit work/item --check` before presenting a new cut. This checks the record and never records consent.
+
 1. Read the [director skill](.agents/skills/product-ad-director/SKILL.md) and [benefit guide](docs/benefits-and-motion.md). Verify the SKU and market. Present two or three distinct buying reasons and one overall promise. Map each reason to a visible action, source and limit. Never invent a second claim to meet the count.
 2. Follow the existing staged approvals for new production. Work from real scene references and keep the physical product in the Seedance take. For an existing ad, preserve the original master and reuse clean, authorized footage. Use generated footage only where needed and approved.
 3. Plan graphic space before generation. Mark the action in the trimmed footage. Explain hidden details with separate graphics. Clear each cue before introducing the next idea.
