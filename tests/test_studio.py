@@ -238,6 +238,24 @@ class ShotJobTests(unittest.TestCase):
 
     def test_cut_approval_binds_exported_bytes(self):
         save(self.folder / "build/ad.mp4", "fixture movie")
+        from studio.inspection import template, validate
+        audit = template(self.folder, self.product)
+        for row in audit["segments"]:
+            row.update(visibility="inScene", observation="Lamp on table", connection="Hand movement",
+                       anchor="desk", positionScale="stable", shapeDetails="base intact",
+                       provenance="generated in take", passed=True)
+        audit["endCard"].update(logoSource="brand.svg", displayName=self.product["product"],
+                                conditions="none", motion="locked", passed=True)
+        save(self.folder / "inspection.json", json.dumps(audit))
+        for field in ("shapeDetails", "passed", "anchor", "positionScale"):
+            value = audit["segments"][0].pop(field)
+            with self.assertRaises(ValueError):
+                validate(self.folder, self.product, audit)
+            audit["segments"][0][field] = value
+        with self.assertRaisesRegex(ValueError, "every edit"):
+            validate(self.folder, self.product, dict(audit, segments=[]))
+        with self.assertRaisesRegex(ValueError, "full project"):
+            validate(self.folder, self.product, dict(audit, endCard=dict(audit["endCard"], displayName="X")))
         report = dict(product="Lamp", problem="Dark desk", difference="Small",
                       recall="Light", nextAction="View", sha256=digest(self.folder / "build/ad.mp4"))
         save(self.folder / "consumer-review.json", json.dumps(report))

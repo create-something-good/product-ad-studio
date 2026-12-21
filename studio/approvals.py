@@ -33,7 +33,7 @@ def evidence(folder, p, stage):
                 raise ValueError("Link each claim to a visible shot")
         if not p["claims"]:
             raise ValueError("No selling point evidence")
-        return [p["claims"], [{k:v for k,v in s.items() if k not in ("take", "file")} for s in p["shots"]]]
+        return [p.get("displayName", p["product"]), p["claims"], [{k:v for k,v in s.items() if k not in ("take", "file")} for s in p["shots"]]]
     if stage == "images":
         from .direction import reviewed
         from .ark import seconds
@@ -51,7 +51,10 @@ def evidence(folder, p, stage):
         movie = digest(local(folder, "build/ad.mp4"))
         if report.get("sha256") != movie:
             raise ValueError("Review this exact cut before approval")
-        return [movie, report, p, [digest(local(folder, x["file"])) for x in p["layers"] + p["audio"]]]
+        from .inspection import validate
+        audit = json.loads(local(folder, "inspection.json").read_text(encoding="utf-8-sig"))
+        validate(folder, p, audit)
+        return [movie, report, audit, p, [digest(local(folder, x["file"])) for x in p["layers"] + p["audio"]]]
     raise ValueError("Unknown review stage")
 
 

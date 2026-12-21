@@ -15,7 +15,7 @@ from .approvals import check, STAGES
 def main():
     cli = argparse.ArgumentParser(description="15-second product ad studio")
     sub = cli.add_subparsers(dest="command", required=True)
-    for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "deliver"):
+    for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "audit", "deliver"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
         if name in ("confirm", "gate"):
@@ -106,6 +106,11 @@ def main():
     p = project(folder)
     if args.command in ("confirm", "gate"):
         print(check(folder, p, args.stage, getattr(args, "reply", None)))
+    elif args.command == "audit":
+        from .inspection import template
+        target = folder / "inspection.template.json"
+        save(target, json.dumps(template(folder, p), ensure_ascii=False, indent=2))
+        print(target)
     elif args.command == "deliver":
         check(folder, p, "cut")
         target = folder / "delivery" / "approved.mp4"

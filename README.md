@@ -1,5 +1,7 @@
 # Product Ad Studio
 
+[逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json 后再确认 cut。
+
 **[用户逐步确认](docs/approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
 
 [跨品线端到端制作手册](docs/methodology.md) · [可复制的项目工作单](docs/campaign-workbook.md)

@@ -17,7 +17,7 @@
 - 新工程保留 stagedReview 为 true。在 project.json 中填写 creative，含 options 对象（至少两个方向）、choice（所选键）、hook 和 audienceGoal。先填 product、audience、benefit 和 evidence，然后记录 concept。
 - 每镜写 scene、camera、prompt、first、last 和其他分镜字段。claims 数组每条填 benefit、source、proof、shot。运行 plan 给用户看。建议 15 秒广告从 3–5 个有证据的卖点和 6–9 个剪辑镜头起稿，根据品类和用户取舍精简。同一条视频可按动作剪成多个景别。每个主张要有画面证据，标明哪些是规格图示。避免重复场景堆砌。
 - 填写 model 为实际使用的 ARK_MODEL。按 [生成流程](seedance.md) 完成关键帧、审查、离线 produce 用量预览。向用户同时展示图片、故事线及付费范围，获得 images 确认后再提交。
-- 回片后看每条视频，向用户展示并等待 takes 确认。剪辑后以普通消费者的视角检查商品、问题、差异、记忆点及下一步行动。在 consumer-review.json 中填 product、problem、difference、recall、nextAction 和 build/technical.json 里的 sha256。收到 cut 确认后运行 `python -m studio deliver work/item`，得到 delivery/approved.mp4。
+- 回片后看每条视频，向用户展示并等待 takes 确认。剪辑后以普通消费者的视角检查商品、问题、差异、记忆点及下一步行动。在 consumer-review.json 中填 product、problem、difference、recall、nextAction 和 build/technical.json 里的 sha256。同时完成[逐段审片表](inspection.md)。收到 cut 确认后运行 `python -m studio deliver work/item`，得到 delivery/approved.mp4。
 - .approvals 只存本地。不要把聊天记录、个人信息、凭证、生成任务回执或客户素材推送到仓库。审核签名防止误用旧记录，不能证明素材本身真实。
 
 ## 真实感与型号差异检查
