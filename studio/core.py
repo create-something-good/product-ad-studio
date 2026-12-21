@@ -94,7 +94,7 @@ def framing_totals(p):
                 raise ValueError(f"{shot['id']}: invalid framing duration")
             required(part, "detail")
             if part["scale"] == "wide":
-                required(part, "wideReason")
+                required(part, "wideReason wideApproval")
             used += part["frames"]
             totals[part["scale"]] += part["frames"]
         if used != shot["frames"]:

@@ -105,13 +105,17 @@ class ShotJobTests(unittest.TestCase):
 
     def test_split_shot_framing(self):
         shot = self.product["shots"][0]
-        shot["framing"] = [dict(frames=12, scale="wide", detail="Desk", wideReason="Locate hinge"),
+        shot["framing"] = [dict(frames=12, scale="wide", detail="Desk", wideReason="Locate hinge",
+                                wideApproval="User selected the desk overview"),
                            dict(frames=shot["frames"] - 12, scale="macro", detail="Hinge")]
         check(self.folder, self.product, "storyboard", "Approved fixture")
         report = board(self.product)
         self.assertIn("wide 0.40s", report)
         self.assertIn("0.00–0.40s · wide", report)
         self.assertIn("Why wide · Locate hinge", report)
+        shot["framing"][0]["wideApproval"] = ""
+        with self.assertRaisesRegex(ValueError, "wideApproval"):
+            check(self.folder, self.product, "storyboard", "Invalid fixture")
         shot["framing"][0]["wideReason"] = " "
         with self.assertRaisesRegex(ValueError, "wideReason"):
             check(self.folder, self.product, "storyboard", "Invalid fixture")
