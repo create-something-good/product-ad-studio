@@ -1,5 +1,7 @@
 # 让声音接住画面
 
+Start with [Music for product ads](../../../../docs/music.md). Use a recorded track licensed for free commercial advertising. Edit the excerpt and mix in code. Keep event effects separate and never synthesize the music bed. Save the track listing, terms, credit decision and file hashes with the project.
+
 先静音看一遍，把必须靠声音传达的信息写下来。弹窗已经讲清信息时，在出现的那一帧给一次短提示音；先试听母片是否已经带同类声音。要去掉混在母片里的说话声，换成干净的现场声或分轨。把成片里的人声静音会一并损失音乐和环境声。
 
 配音只补画面没讲清的利益点。把正式产品名和读法交给配音员。为一个意思写两条口语化读法，录两次不同重音的干声，靠自然停连选 take。台灯镜头可以试读 “A little light, right where you read.”，动作已经说明一切时可以整句删掉。品牌型号用品牌确认的发音表校对。试听时特别留意连读、句尾拖音、缩写读法和每个词同样重的合成感。

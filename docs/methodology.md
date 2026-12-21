@@ -6,6 +6,8 @@
 
 ## 1. 定义广告任务
 
+For every SKU, review [benefits and motion](benefits-and-motion.md) and [music licensing and editing](music.md) before production. Identify the intended ad channel before choosing music.
+
 确认市场、语言、投放位置、实际时长与画幅、目标受众、购买阶段和本次业务目标。写出观众目前知道什么、还在犹豫什么、看完希望他们做什么。新客认知片可以先建立使用场景，面向比价或决策的人则应更早展示关键差异和适用条件。
 
 **产出**是一句话任务、一个主目标和一组已核实的交付要求。为成片、素材和预算约定版本与负责人。
@@ -20,7 +22,7 @@
 - **差异意义**。它改变了使用体验、适用场景、安装条件、操作步骤或选错型号的风险吗？
 - **可证明性**。能拍下动作和结果，还是只能依据规格、图示或测试数据说明？
 
-选一条主承诺，保留能证实它或消除购买疑虑的辅助卖点。每条主张对应实际证据与所需限定语。补充规格放在结果之后或商品收尾处。参阅[产品证据设计](../.agents/skills/product-ad-director/references/product-proof.md)。
+Extract [two or three distinct buying reasons](benefits-and-motion.md) for every SKU. Connect them with one lead promise. Explain the benefit, proof and limits before assigning a shot or a graphic. See [product evidence](../.agents/skills/product-ad-director/references/product-proof.md).
 
 ## 3. 选适合品线的证明方式
 

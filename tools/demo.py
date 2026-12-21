@@ -139,18 +139,6 @@ def build(folder):
         0.15,
         lambda t: 0.25 * math.sin(2 * math.pi * 650 * t) * math.exp(-60 * t),
     )
-    notes = (196, 246.94, 293.66, 369.99, 329.63)
-
-    def score(t):
-        beat = t % 0.75
-        hz = notes[int(t / 0.75) % len(notes)]
-        envelope = min(1, beat / 0.035) * math.exp(-4 * beat) * min(1, (15 - t) / 1.2)
-        return envelope * (
-            0.12 * math.sin(2 * math.pi * hz * t)
-            + 0.035 * math.sin(4 * math.pi * hz * t)
-        )
-
-    sound(folder / "audio/score.wav", 15, score)
 
 
 if __name__ == "__main__":

@@ -64,7 +64,10 @@ class ShotJobTests(unittest.TestCase):
         self.product.update(model="test-model", stagedReview=True,
                             creative=dict(choice="A", options={"A":"Reading","B":"Writing"},
                                           hook="Dark page", audienceGoal="Read at night"),
-                            claims=[dict(benefit="Light", source="Fixture", proof="Page lit", shot="switch")])
+                            claims=[dict(benefit="Light", source="local:fixture", proof="Page lit", shot="switch",
+                                         question="Can I read?", motion="None", limits="No lux claim"),
+                                    dict(benefit="Angle adjustment", source="local:fixture", proof="Head folds",
+                                         shot="switch", question="Can I aim it?", motion="None", limits="No angle claim")])
         for shot in self.product["shots"]:
             shot["scene"] = "Desk"
         for stage in ("concept", "storyboard"):

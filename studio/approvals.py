@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 from .core import digest, required, save
 from .lineage import local, verify_take
@@ -11,6 +12,24 @@ STAGES = ("concept", "storyboard", "images", "takes", "cut")
 
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def validate_benefits(p):
+    """Check new storyboards while keeping prior sign-offs readable."""
+    seen = {key: set() for key in ("benefit", "question", "proof")}
+    for claim in p["claims"]:
+        if claim.get("supporting") is True:
+            continue
+        required(claim, "benefit question proof source shot motion limits")
+        if not re.match(r"^(?:local:|https?://)\S+", claim["source"]):
+            raise ValueError("Provide a product source URL or local: reference")
+        for key, values in seen.items():
+            value = re.sub(r"[\W_]+", "", claim[key].casefold())
+            if not value or value in values:
+                raise ValueError(f"Duplicate or empty core {key}")
+            values.add(value)
+    if not 2 <= len(seen["benefit"]) <= 3:
+        raise ValueError("Choose 2–3 core benefits. Mark any additional evidence as supporting.")
 
 
 def evidence(folder, p, stage):
@@ -46,6 +65,8 @@ def evidence(folder, p, stage):
     if stage == "takes":
         return [verify_take(folder, shot) for shot in p["shots"]]
     if stage == "cut":
+        from .music import verify_music
+        verify_music(folder, p)
         report = json.loads(local(folder, "consumer-review.json").read_text(encoding="utf-8-sig"))
         required(report, "product problem difference recall nextAction")
         movie = digest(local(folder, "build/ad.mp4"))
@@ -66,6 +87,8 @@ def check(folder, p, stage, record=None):
             reply = record.strip()
             if not reply:
                 raise ValueError("An explicit user decision is required")
+            if current == "storyboard":
+                validate_benefits(p)
             key = fingerprint([previous, evidence(folder, p, current)])
             data = dict(stage=current, version=key, reply=reply,
                         at=datetime.now(timezone.utc).isoformat())

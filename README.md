@@ -1,5 +1,9 @@
 # Product Ad Studio
 
+Start with [two or three buying reasons and a plan for motion](docs/benefits-and-motion.md). New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.
+
+For every product, [choose recorded music licensed for free commercial advertising](docs/music.md). The renderer supports trimming, fades and automatic level changes around effects. Keep the source and dated permission records in the local project.
+
 [逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json 后再确认 cut。
 
 **[用户逐步确认](docs/approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
@@ -22,7 +26,7 @@ python -m studio plan work/lamp
 python -m studio render work/lamp
 ```
 
-打开 `work/lamp/build/ad.mp4`。台灯镜头、动作、音效、标题和音乐均可在本地生成，适合检查新机器的工具链。这支动画演示用来验证剪辑流程；T300 案例展示如何接入商业片母版。
+Open `work/lamp/build/ad.mp4` to check the local toolchain. The offline fixture uses a button sound and no backing score. Add a verified recording for a production ad. The T300 importer takes only the picture from the old master and keeps the alert sound separate.
 
 ## 交给 Codex 制作一个新产品
 
@@ -54,7 +58,8 @@ python tools/art.py notice work/next-product --app "Tapo" --headline "Water Leak
 
 | 字段 | 含义 |
 |---|---|
-| product / audience / benefit / evidence | 完整型号、使用者、单一利益点、来源说明 |
+| product / audience / benefit / evidence | Full model, audience, lead promise and source |
+| claims / cues | Two or three core benefits with evidence, plus optional shot-relative events |
 | shots | 顺序拼接。id 唯一，frames 总计 450。file 是工程内的相对路径，inFrame 按 30 fps 折算。源文件可以共用 |
 | beat / action / cut / check | 脚本、具体动作与机位、衔接、可观察的验收条件。可额外写 prompt 控制单镜生成 |
 | layers | 1920×1080 全画布 PNG，按数组顺序叠放。start 含首帧，end 不含尾帧 |

@@ -66,4 +66,4 @@ python -m studio produce work/item --resume
 {"edits":{"room":[{"frames":99},{"frames":117,"crop":[1024,576,80,42]},{"frames":126}]}}
 ```
 
-在 art 下制作 1920×1080 RGBA 字幕和产品名，按实际停留时间写入 layers。工具示例见 README。给每个动作音确定准确的 start，检查静音理解和手机尺寸可读性。再运行 produce --resume 进行本地合成。只改图层或声音时不会重新生成。检查 build/ad.mp4、build/clean.mp4、build/contact.jpg、build/technical.json。额外检查每个内部切点前后六帧，在 revisions.md 留下记录。交付时只打包选中版本及对应回执，排除密钥、临时下载地址和缓存。
+Plan [two or three benefits and their motion cues](benefits-and-motion.md). Build transparent 1920×1080 layers under art and use the observed action frames to time effects. Choose [free commercial stock music](music.md), document the license and trim the recording. Check readability on mute and at phone size. Run `produce --resume` to composite locally. Layer and audio changes can reuse existing takes. Review build/ad.mp4, build/clean.mp4, build/contact.jpg and build/technical.json. Inspect six frames on each side of every cut and record changes in revisions.md. Package only permitted deliverables. Exclude keys, temporary links, caches and restricted source media.

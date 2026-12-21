@@ -14,11 +14,15 @@
 
 ## B. 声明和证据
 
+Choose [two or three core benefits](benefits-and-motion.md) before pitching. For each, write the shopper question, observed change, source, limitation, space reserved for graphics and the action that triggers or clears a cue. Record the strongest omitted candidate and why it lost priority.
+
 | 主承诺或辅助卖点 | 实际购买意义 | 对照对象和条件 | 来源与核实日期 | 完成态要看见什么 | 现有证据、限定语和缺口 |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 
 ## C. 脚本、素材与声音
+
+Record the [music decision](music.md). Include track, artist, catalog URL, license, review date, allowed placement and edits, required credit, source and evidence hashes, excerpt, cue timing, loudness and peak.
 
 | 时间码 | 观众应理解什么 | 起始状态、动作、完成态 | 接剪与声音 | 素材、来源与授权 | 验收条件 |
 | --- | --- | --- | --- | --- | --- |

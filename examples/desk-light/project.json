@@ -58,12 +58,6 @@
       "file": "audio/press.wav",
       "start": 124,
       "gain": 0.7
-    },
-    {
-      "role": "music",
-      "file": "audio/score.wav",
-      "start": 0,
-      "gain": 0.55
     }
   ]
 }

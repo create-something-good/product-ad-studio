@@ -89,7 +89,7 @@ def main():
                         model="",
                         claims=[],
                         audience="填写使用人群",
-                        benefit="填写一个有证据的卖点",
+                        benefit="填写贯穿两到三个核心卖点的主张",
                         evidence="填写来源与核实日期",
                         shots=shots,
                         layers=[],
@@ -99,7 +99,7 @@ def main():
                     indent=2,
                 ),
             )
-        for name in ("shots", "art", "audio", "references"):
+        for name in ("shots", "art", "audio", "references", "rights"):
             (folder / name).mkdir()
         print(folder / "project.json")
         return

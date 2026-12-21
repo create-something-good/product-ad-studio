@@ -24,6 +24,8 @@ def save(path, body):
 
 def project(folder):
     value = json.loads((folder / "project.json").read_text(encoding="utf-8-sig"))
+    from .cues import resolve
+    resolve(value)
     validate(value)
     return value
 
@@ -92,8 +94,19 @@ def board(p):
     if p.get("creative"):
         c = p["creative"]
         lines += [c["options"][c["choice"]], c["hook"], ""]
+    priority = 0
     for claim in p.get("claims", []):
-        lines.append(f"- {claim['shot']} · {claim['benefit']} · {claim['proof']} ({claim['source']})")
+        if claim.get("supporting") is True:
+            tag = "Supporting evidence"
+        else:
+            priority += 1
+            tag = f"Core benefit {priority}"
+        lines.extend([f"### {tag} · {claim['benefit']}", "", claim.get("question", ""),
+                      f"- Evidence · {claim['shot']} · {claim['proof']}", f"- Source · {claim['source']}"])
+        for key in ("motion", "limits"):
+            if claim.get(key):
+                lines.append(f"- {key.title()} · {claim[key]}")
+        lines.append("")
     lines.append("")
     start = 0
     for s in p["shots"]:
@@ -108,13 +121,15 @@ def board(p):
                 s["action"],
                 s.get("camera", ""),
                 "",
-                "接剪 · " + s["cut"],
+                "Cut · " + s["cut"],
                 "",
-                "验收 · " + s["check"],
+                "Check · " + s["check"],
                 "",
             ]
         )
         start = end
+    for layer in p["layers"]:
+        lines.append(f"- {layer['start']/FPS:.2f}–{layer['end']/FPS:.2f}s · {layer.get('cue','layer')} · {layer['file']}")
     for cue in p["audio"]:
         lines.append(f"- {cue['start'] / FPS:.2f}s · {cue['role']} · {cue['file']}")
     return "\n".join(lines) + "\n"

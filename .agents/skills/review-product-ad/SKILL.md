@@ -19,6 +19,14 @@ description: 用商业广告导演和剪辑师的标准审视 15 秒产品片，
 
 有多个功能演示时，静音看完后逐一复述每个功能解决的情境。逐帧确认事件发生、功能证据成立、结果出现的先后，避免字幕替画面补上缺失的接触动作。用实际导出帧检查标记是否落在对应部件上，且缩小后仍可辨认。用户只要求修改画面且保留原声时，可对导出前后的音频流做哈希比对。
 
+## Review each buying reason
+
+Use the [benefit and motion checklist](../../../docs/benefits-and-motion.md). Compare the muted clean and finished versions at phone size. Write down two or three distinct shopper outcomes, the evidence frame for each, and what each added layer explains. Merge duplicate specs. Check that an inset stays aligned, an effect clears before the next point, and no annotation fabricates a real test. Recheck with sound for a single coherent cue per event. Flag missing proof and any difference between the advertised condition and the footage.
+
+## Check the recording and placement
+
+Use the [music checklist](../../../docs/music.md). Match every music cue to a licensed recording and its terms. Listen for music hidden in imported ambience or masters. Reject code-generated backing tracks. Check the exact channel, commercial use, edit rights, credit, source and evidence hashes. Listen through the ending and verify each notification is heard once. Record the excerpt and mix results. Keep private music files out of Git and respect any redistribution limits.
+
 ## 用户确认与消费者复盘
 
 按[逐步确认规则](../../../docs/approvals.md)分别展示原始视频和审片版。用户确认原始镜头后才能开始剪辑。复盘产品是什么、解决什么、与其他产品的区别、静音能记住的卖点、为什么会点击。记录具体答案和本版摘要，明确区分模拟判断与真实消费者反馈。用户确认成片后才能标记为最终版。

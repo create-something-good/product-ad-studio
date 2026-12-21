@@ -3,6 +3,8 @@
 import hashlib
 import shutil
 from .lineage import verify_take
+from .cues import composite
+from .music import duck_effects, excerpt, verify_music
 from .direction import reviewed
 import json
 import tempfile
@@ -106,6 +108,7 @@ def edit_segments(p):
 
 
 def render(folder, p):
+    verify_music(folder, p)
     if p.get("production") == "seedance" or any(s["file"].startswith("takes/") for s in p["shots"]):
         if p.get("stagedReview") or (folder / ".approvals").exists():
             from .approvals import check
@@ -187,9 +190,7 @@ def render(folder, p):
         prev = "[0:v]"
         graph = []
         for i, layer in enumerate(layers, 1):
-            graph.append(
-                f"{prev}[{i}:v]overlay=enable='between(n,{layer['start']},{layer['end'] - 1})'[v{i}]"
-            )
+            graph.extend(composite(i, prev, layer))
             prev = f"[v{i}]"
         if graph:
             ff(
@@ -209,7 +210,7 @@ def render(folder, p):
     shutil.copyfile(clean, out / "clean.mp4")
     pic = cache(
         cached,
-        "picture-v1",
+        "picture-v2",
         [
             [c.name for c in clips],
             [(l, fingerprint(folder / l["file"])) for l in layers],
@@ -220,8 +221,15 @@ def render(folder, p):
     inputs = ["-i", pic, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
     graph = ["[1:a]atrim=duration=15[base]"]
     voices = []
-    for cue in p["audio"]:
+    sounds = []
+    music_edits = {}
+    for index, cue in enumerate(p["audio"], 2):
         _, length = stream(folder / cue["file"], "audio")
+        if cue["role"] == "music":
+            music_edits[index] = excerpt(cue, length)
+        if cue["role"] == "sfx":
+            onset = cue["start"] / FPS
+            sounds.append((onset, onset + min(0.50, length)))
         if cue["role"] == "vo":
             onset = cue["start"] / FPS
             if onset + length > 15.001:
@@ -232,6 +240,10 @@ def render(folder, p):
         inputs.extend(["-i", folder / cue["file"]])
         delay = round(cue["start"] * 1000 / FPS)
         effects = f"aresample=48000,aformat=channel_layouts=stereo,volume={cue['gain']},adelay={delay}:all=1"
+        if cue["role"] == "music":
+            effects = music_edits[index] + "," + effects
+            if cue.get("duckSfx") is True:
+                effects += duck_effects(sounds)
         if cue["role"] in {"music", "ambience"} and voices:
             ramps = [
                 f"max(0,min(1,min((t-{s - 0.12:.4f})/0.12,({e + 0.24:.4f}-t)/0.24)))"

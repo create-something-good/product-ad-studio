@@ -8,6 +8,13 @@ build/
 *.mp4
 *.mov
 *.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.aiff
+*.aac
+rights/
 *.jpg
 *.png
 .ark/

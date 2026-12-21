@@ -5,6 +5,16 @@ description: 从产品页或商品资料制作完整的 15 秒 Seedance 商业�
 
 在 product-ad-studio 仓库根目录工作。新片先读[制作手册](../../../docs/methodology.md)和[生成与交付流程](../../../docs/seedance.md)，建立[项目工作单](../../../docs/campaign-workbook.md)。已有成片的小修先看母片，只改用户指定的部分。
 
+## Select the buying reasons before pitching
+
+Read [Benefits and motion](../../../docs/benefits-and-motion.md) first. For every product, extract two or three distinct core benefits from verified SKU evidence. Present them in buyer priority order with both concepts. Merge overlapping specs, keep one lead promise, and name the strongest omitted feature and why. If evidence falls short, identify the gap. Never pad the count.
+
+Before storyboard approval, give each core claim a question, benefit, source, shot, proof, motion and limits. Mark extra proof as supporting. Reserve graphic space at the keyframe stage. Direct the physical action in Seedance. After take review, time each graphic to an observed event using project cues. Use a short highlight for a hard-to-see detail, a real inset for a hidden part and an alert only for the corresponding outcome. Leave self-explanatory action clear.
+
+## Choose existing music for every product
+
+Follow [Music for product ads](../../../docs/music.md) for new videos and recuts. Select a recording available free for commercial advertising. Check the track, actual placement, edits and attribution. Save the source, dated terms and hashes privately. Do not compose BGM or a rhythm bed with code. Audition several recordings with the pictures. Trim a musical phrase to the action, leave space for effects and let it resolve on the product. Keep the source audio and licensing files out of Git.
+
 ## 逐步确认是必经步骤
 
 先读[逐步确认规则](../../../docs/approvals.md)。每次只推进到下一个待确认节点，展示后等待用户明确回复。不得把创作者审查、初始任务授权、默认选项或沉默当作用户确认。
@@ -21,7 +31,7 @@ description: 从产品页或商品资料制作完整的 15 秒 Seedance 商业�
 
 ## 先让动作证明卖点
 
-核对型号、市场、附件、适用条件和素材来源。从[卖点证据](references/product-proof.md)选一个能看见结果的购买理由。写清谁在什么情况下做了什么，结果如何。按[镜头指导](references/directing.md)写出 450 帧的脚本和验收条件。执行 `python -m studio init work/<slug> --product "<name>"` 并替换占位内容。
+Use [visible proof](references/product-proof.md) to connect the two or three benefits in a single story. Follow the [shot guide](references/directing.md) to plan all 450 frames and their acceptance checks. Run `python -m studio init work/<slug> --product "<name>"` and replace the placeholders.
 
 ## 提交前必须执行的检查
 

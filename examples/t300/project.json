@@ -74,12 +74,6 @@
   ],
   "audio": [
     {
-      "role": "ambience",
-      "file": "audio/master-bed.wav",
-      "start": 0,
-      "gain": 1
-    },
-    {
       "role": "sfx",
       "file": "audio/notification.wav",
       "start": 275,

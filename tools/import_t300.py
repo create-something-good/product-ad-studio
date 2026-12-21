@@ -36,17 +36,8 @@ def build(folder, source):
     for s in p["shots"]:
         s.update(file="shots/master-30.mp4", inFrame=start)
         start += s["frames"]
-    ff(
-        "-i",
-        source / "master.mp4",
-        "-map",
-        "0:a",
-        "-t",
-        15,
-        "-ar",
-        48000,
-        folder / "audio/master-bed.wav",
-    )
+    # An old master may include a baked-in score. Keep the picture and rebuild the mix.
+    p["audio"] = [cue for cue in p["audio"] if cue["file"] != "audio/master-bed.wav"]
     sound(
         folder / "audio/notification.wav",
         0.34,
