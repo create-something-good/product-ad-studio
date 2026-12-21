@@ -80,6 +80,28 @@ def validate(p):
             raise ValueError(f"Invalid gain: {cue}")
 
 
+def framing_totals(p):
+    totals = dict.fromkeys(("wide", "medium", "close", "macro"), 0)
+    for shot in p["shots"]:
+        parts = shot.get("framing")
+        if not isinstance(parts, list) or not parts:
+            raise ValueError(f"{shot['id']}: missing framing")
+        used = 0
+        for part in parts:
+            if not isinstance(part, dict) or part.get("scale") not in tuple(totals):
+                raise ValueError(f"{shot['id']}: choose a framing scale from {tuple(totals)}")
+            if not integer(part.get("frames"), 1, shot["frames"]):
+                raise ValueError(f"{shot['id']}: invalid framing duration")
+            required(part, "detail")
+            if part["scale"] == "wide":
+                required(part, "wideReason")
+            used += part["frames"]
+            totals[part["scale"]] += part["frames"]
+        if used != shot["frames"]:
+            raise ValueError(f"{shot['id']}: framing durations must cover the shot exactly")
+    return totals
+
+
 def board(p):
     lines = [
         f"# {p['product']}",
@@ -94,6 +116,15 @@ def board(p):
     if p.get("creative"):
         c = p["creative"]
         lines += [c["options"][c["choice"]], c["hook"], ""]
+    totals = None
+    if any("framing" in shot for shot in p["shots"]):
+        try:
+            totals = framing_totals(p)
+        except ValueError as exc:
+            lines.extend([f"Framing incomplete · {exc}", ""])
+        else:
+            lines.extend(["Framing · " + " / ".join(
+                f"{scale} {frames / FPS:.2f}s" for scale, frames in totals.items()), ""])
     priority = 0
     for claim in p.get("claims", []):
         if claim.get("supporting") is True:
@@ -127,6 +158,15 @@ def board(p):
                 "",
             ]
         )
+        if totals:
+            pos = start
+            for part in s["framing"]:
+                stop = pos + part["frames"]
+                lines.append(f"- {pos / FPS:.2f}–{stop / FPS:.2f}s · {part['scale']} · {part['detail']}")
+                if part["scale"] == "wide":
+                    lines.append(f"  - Why wide · {part['wideReason']}")
+                pos = stop
+            lines.append("")
         start = end
     for layer in p["layers"]:
         lines.append(f"- {layer['start']/FPS:.2f}–{layer['end']/FPS:.2f}s · {layer.get('cue','layer')} · {layer['file']}")

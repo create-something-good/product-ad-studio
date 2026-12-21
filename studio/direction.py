@@ -39,7 +39,8 @@ def prepare(folder, p):
     canvas.save(folder / "keyframes.jpg", quality=94)
     save(folder / "storyboard.md", board(p))
     data = dict(signature=key, sheet=digest(folder / "keyframes.jpg"), scene="", story="", camera="")
-    data.update(upgradeReview="", realism={
+    data.update(productScale=dict(dimensions="", source="", anchor="", comparison=""),
+                upgradeReview="", realism={
         s["id"]: dict(scale="", mounting="", light="", motion="", continuity="", risk="")
         for s in p["shots"]
     })

@@ -2,6 +2,16 @@
 from .core import required
 
 
+def validate_scale(notes):
+    """Require a documented visual comparison for new image approvals."""
+    scale = notes.get("productScale")
+    if not isinstance(scale, dict):
+        raise ValueError("Missing productScale review")
+    required(scale, "dimensions source anchor comparison")
+    if not scale["source"].startswith(("https://", "http://", "local:")):
+        raise ValueError("Document the scale source URL or local: asset reference")
+
+
 def validate_proof(p, notes):
     comparison = p.get("comparison", {})
     required(comparison, "baseline source shared difference proofShot observable limits")

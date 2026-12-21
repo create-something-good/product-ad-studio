@@ -64,6 +64,7 @@ def main():
                     dict(
                         id=sid,
                         frames=n,
+                        framing=[dict(frames=n, scale="", detail="")],
                         beat=beat,
                         action="填写可见动作、机位和空间关系",
                         cut="填写与邻接镜头的动作或声音连接",

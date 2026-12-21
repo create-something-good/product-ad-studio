@@ -27,6 +27,12 @@ Use the [benefit and motion checklist](../../../docs/benefits-and-motion.md). Co
 
 Use the [music checklist](../../../docs/music.md). Match every music cue to a licensed recording and its terms. Listen for music hidden in imported ambience or masters. Reject code-generated backing tracks. Check the exact channel, commercial use, edit rights, credit, source and evidence hashes. Listen through the ending and verify each notification is heard once. Record the excerpt and mix results. Keep private music files out of Git and respect any redistribution limits.
 
+## 景别与实物比例
+
+Hook 4 对照审过的规格、参照物和关键帧，检查靠近、接触、松手和稳定后的机身比例。固定机位对比同平面宽度比，移动机位确认透视变化能同时解释环境与产品。检查脚底承重、鞋袜、道具受力和安装间隙。发现局部放大、支架消失或比例跳变，标出帧号并退回复核。
+
+Hook 5 按实际剪入时长复查[景别与实物比例](../../../docs/approvals.md#景别与实物比例)。能删去而不损失证据的全景应缩短。静音、手机大小下都要看清触发、接触与结果，字幕和动效避开证据部位。
+
 ## 用户确认与消费者复盘
 
 按[逐步确认规则](../../../docs/approvals.md)分别展示原始视频和审片版。用户确认原始镜头后才能开始剪辑。复盘产品是什么、解决什么、与其他产品的区别、静音能记住的卖点、为什么会点击。记录具体答案和本版摘要，明确区分模拟判断与真实消费者反馈。用户确认成片后才能标记为最终版。

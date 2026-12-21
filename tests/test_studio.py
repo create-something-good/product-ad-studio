@@ -70,6 +70,7 @@ class ShotJobTests(unittest.TestCase):
                                          shot="switch", question="Can I aim it?", motion="None", limits="No angle claim")])
         for shot in self.product["shots"]:
             shot["scene"] = "Desk"
+            shot["framing"] = [dict(frames=shot["frames"], scale="close", detail="Hinge")]
         for stage in ("concept", "storyboard"):
             check(self.folder, self.product, stage, "Approved test fixture")
         prepare(self.folder, self.product)
@@ -78,7 +79,9 @@ class ShotJobTests(unittest.TestCase):
             baseline="Desk lamp", source="local:fixture", shared="Illumination",
             difference="Folding head", proofShot="switch", observable="Hinge moves",
             limits="No brightness comparison")
-        notes.update(upgradeReview="The hinge folds in frame.")
+        notes.update(upgradeReview="The hinge folds in frame.",
+                     productScale=dict(dimensions="30 cm tall", source="local:fixture",
+                                       anchor="15 cm ruler", comparison="Twice ruler height"))
         for row in notes["realism"].values():
             row.update(scale="Desk scale", mounting="Placed on desk", light="Constant",
                        motion="Hinge rotates", continuity="Same desk", risk="Inspect hinge")
@@ -99,6 +102,36 @@ class ShotJobTests(unittest.TestCase):
         )
         self.env.start()
         self.addCleanup(self.env.stop)
+
+    def test_split_shot_framing(self):
+        shot = self.product["shots"][0]
+        shot["framing"] = [dict(frames=12, scale="wide", detail="Desk", wideReason="Locate hinge"),
+                           dict(frames=shot["frames"] - 12, scale="macro", detail="Hinge")]
+        check(self.folder, self.product, "storyboard", "Approved fixture")
+        report = board(self.product)
+        self.assertIn("wide 0.40s", report)
+        self.assertIn("0.00–0.40s · wide", report)
+        self.assertIn("Why wide · Locate hinge", report)
+        shot["framing"][0]["wideReason"] = " "
+        with self.assertRaisesRegex(ValueError, "wideReason"):
+            check(self.folder, self.product, "storyboard", "Invalid fixture")
+
+    def test_invalid_framing(self):
+        shot = self.product["shots"][0]
+        base = shot["framing"][0]
+        for parts in ([], [dict(base, frames=True)], [dict(base, frames=shot["frames"] - 1)],
+                      [dict(base, scale="other")], [dict(base, detail="")]):
+            shot["framing"] = parts
+            with self.assertRaises(ValueError):
+                check(self.folder, self.product, "storyboard", "Invalid fixture")
+
+    def test_scale_anchor_needed_for_new_approval(self):
+        path = self.folder / "direction.json"
+        notes = json.loads(path.read_text())
+        notes["productScale"]["anchor"] = ""
+        save(path, json.dumps(notes))
+        with self.assertRaisesRegex(ValueError, "anchor"):
+            check(self.folder, self.product, "images", "Invalid fixture")
 
     def run_job(self):
         ark.generate(self.folder, self.product, self.args)

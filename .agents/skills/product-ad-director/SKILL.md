@@ -15,6 +15,10 @@ Before storyboard approval, give each core claim a question, benefit, source, sh
 
 Follow [Music for product ads](../../../docs/music.md) for new videos and recuts. Select a recording available free for commercial advertising. Check the track, actual placement, edits and attribution. Save the source, dated terms and hashes privately. Do not compose BGM or a rhythm bed with code. Audition several recordings with the pictures. Trim a musical phrase to the action, leave space for effects and let it resolve on the product. Keep the source audio and licensing files out of Git.
 
+## 景别与实物比例
+
+每个产品先找能看清卖点的实景近景或微距。只有需要同时交代空间关系、人物路径或因果时，才短暂拉开。Hook 2 展示各景别时长和每段全景的理由。Hook 3 展示规格来源、同景深参照物和实际画面对比。微距通过机位和焦距获得，禁止单独放大机身或用白底贴图补细节。回片和成片按[景别与实物比例](../../../docs/approvals.md#景别与实物比例)复查。
+
 ## 逐步确认是必经步骤
 
 先读[逐步确认规则](../../../docs/approvals.md)。每次只推进到下一个待确认节点，展示后等待用户明确回复。不得把创作者审查、初始任务授权、默认选项或沉默当作用户确认。

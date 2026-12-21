@@ -4,7 +4,7 @@ import json
 import os
 import re
 from datetime import datetime, timezone
-from .core import digest, required, save
+from .core import digest, framing_totals, required, save
 from .lineage import local, verify_take
 
 STAGES = ("concept", "storyboard", "images", "takes", "cut")
@@ -89,6 +89,10 @@ def check(folder, p, stage, record=None):
                 raise ValueError("An explicit user decision is required")
             if current == "storyboard":
                 validate_benefits(p)
+                framing_totals(p)
+            if current == "images":
+                from .proof import validate_scale
+                validate_scale(json.loads(local(folder, "direction.json").read_text(encoding="utf-8-sig")))
             key = fingerprint([previous, evidence(folder, p, current)])
             data = dict(stage=current, version=key, reply=reply,
                         at=datetime.now(timezone.utc).isoformat())
