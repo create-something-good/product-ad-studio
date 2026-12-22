@@ -291,7 +291,80 @@ class ShotJobTests(unittest.TestCase):
                        provenance="generated in take", passed=True)
         audit["endCard"].update(logoSource="brand.svg", displayName=self.product["product"],
                                 conditions="none", motion="locked", passed=True)
+        from studio.inspection import check_facts
+        audit["factReview"].update(
+            source="local:lamp manual, page 2", productMarket="US desk lamp",
+            mechanism="The switch illuminates the page", conditions="Plugged in",
+            claimsAndScreens="Hinge and light visible. No UI or measured lux.",
+            sampleLabelsAbsent=True, recheck="Verified the switch precedes light at F15", passed=True)
+        audit["tasteReview"].update(
+            factsDigest=check_facts(self.folder, self.product, audit),
+            composition="The page remains in focus", pacing="Cut after the release",
+            typography="Model clear of the hinge", motionAndSound="One click on contact",
+            mobile="Page reads on mute", recheck="F15 shows a clear pool of light", passed=True)
         return audit
+
+    def test_two_pass_template_is_unapproved(self):
+        from studio.inspection import template
+        self.completed_inspection()
+        draft = template(self.folder, self.product)
+        self.assertIs(draft["factReview"]["passed"], False)
+        self.assertIs(draft["tasteReview"]["passed"], False)
+        self.assertEqual(draft["tasteReview"]["factsDigest"], "")
+
+    def test_both_reviews_are_required_and_must_be_complete(self):
+        from studio.inspection import validate
+        audit = self.completed_inspection()
+        for key in ("factReview", "tasteReview"):
+            row = audit[key]
+            for bad in (None, {}, dict(row, passed=1), dict(row, passed=False)):
+                with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                    validate(self.folder, self.product, dict(audit, **{key: bad}))
+            for field in row:
+                with self.subTest(key=key, field=field), self.assertRaises(ValueError):
+                    validate(self.folder, self.product, dict(audit, **{key: dict(row, **{field: " "})}))
+
+    def test_facts_reject_sample_labels_and_unsourced_claims(self):
+        from studio.inspection import check_facts
+        audit = self.completed_inspection()
+        for fields in (dict(source="local: "), dict(source="https://"), dict(source="not verified"),
+                       dict(sampleLabelsAbsent=False), dict(sampleLabelsAbsent=1)):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                check_facts(self.folder, self.product, dict(audit, factReview=dict(audit["factReview"], **fields)))
+
+    def test_taste_must_follow_current_facts_and_current_movie(self):
+        from studio.inspection import check_facts, validate
+        audit = self.completed_inspection()
+        audit["factReview"]["conditions"] = "Requires wall power and a compatible bulb"
+        with self.assertRaisesRegex(ValueError, "tasteReview"):
+            validate(self.folder, self.product, audit)
+        audit["tasteReview"]["factsDigest"] = check_facts(self.folder, self.product, audit)
+        validate(self.folder, self.product, audit)
+        save(self.folder / "build/ad.mp4", "revised cut")
+        with self.assertRaisesRegex(ValueError, "this export"):
+            check_facts(self.folder, self.product, audit)
+        audit["sha256"] = digest(self.folder / "build/ad.mp4")
+        with self.assertRaisesRegex(ValueError, "tasteReview"):
+            validate(self.folder, self.product, audit)
+
+    def test_fact_check_is_read_only_and_does_not_require_taste_yet(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from studio.__main__ import main
+        audit = self.completed_inspection()
+        expected = audit.pop("tasteReview")["factsDigest"]
+        path = self.folder / "inspection.json"
+        save(path, json.dumps(audit))
+        save(self.folder / "project.json", json.dumps(self.product))
+        out = StringIO()
+        with patch("sys.argv", ["studio", "audit", str(self.folder), "--check-facts"]), redirect_stdout(out):
+            main()
+        self.assertEqual(out.getvalue().strip(), expected)
+        with patch("sys.argv", ["studio", "audit", str(self.folder), "--check"]):
+            with self.assertRaisesRegex(ValueError, "tasteReview"):
+                main()
+        self.assertEqual(json.loads(path.read_text()), audit)
+        self.assertFalse((self.folder / ".approvals/cut.json").exists())
 
     def test_benefit_frames_and_mobile_proof(self):
         from studio.inspection import validate
@@ -354,6 +427,12 @@ class ShotJobTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "core benefit"):
                 check(self.folder, self.product, "cut", "Incomplete review")
             self.assertFalse((self.folder / ".approvals/cut.json").exists())
+            for review in ("factReview", "tasteReview"):
+                incomplete = {k: v for k, v in audit.items() if k != review}
+                save(self.folder / "inspection.json", json.dumps(incomplete))
+                with self.assertRaisesRegex(ValueError, review):
+                    check(self.folder, self.product, "cut", "Incomplete review")
+                self.assertFalse((self.folder / ".approvals/cut.json").exists())
             save(self.folder / "inspection.json", json.dumps(audit))
             check(self.folder, self.product, "cut", "Test approval")
             check(self.folder, self.product, "cut")

@@ -1,5 +1,7 @@
 # Product Ad Studio
 
+每个产品视频及改剪版都要完成 [Hook 5 双轮审查](docs/inspection.md#two-pass-review)。先核对基础事实，再独立做 Taste 审美审查。两轮都以本次导出的 MP4 为准，改片后重跑。样片说明只进审片记录，片中保留必要使用条件。
+
 Start with [two or three buying reasons and a plan for motion](docs/benefits-and-motion.md). New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.
 
 For every product, [choose recorded music licensed for free commercial advertising](docs/music.md). The renderer supports trimming, fades and automatic level changes around effects. Keep the source and dated permission records in the local project.

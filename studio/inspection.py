@@ -1,5 +1,7 @@
 """Build a blank human inspection record for the actual edit boundaries."""
+import hashlib
 import json
+from urllib.parse import urlsplit
 from .core import TOTAL, digest, integer, required
 from .lineage import local
 from .render import edit_segments
@@ -18,6 +20,10 @@ def template(folder, project):
                   visualProof="", phoneCheck="")
              for c in project.get("claims", []) if c.get("supporting") is not True]
     return dict(sha256=digest(folder / "build/ad.mp4"), segments=rows, benefitProof=proof,
+                factReview=dict(source="", productMarket="", mechanism="", conditions="",
+                                claimsAndScreens="", sampleLabelsAbsent=False, recheck="", passed=False),
+                tasteReview=dict(factsDigest="", composition="", pacing="", typography="",
+                                 motionAndSound="", mobile="", recheck="", passed=False),
                 endCard=dict(logoSource="", displayName="", conditions="", motion="", passed=False))
 
 
@@ -57,6 +63,38 @@ def review_details(project, audit, expected):
     return totals
 
 
+def check_facts(folder, project, audit):
+    """Bind the second pass to the facts, advertised product and exact export."""
+    if not isinstance(audit, dict) or audit.get("sha256") != digest(folder / "build/ad.mp4"):
+        raise ValueError("Review the facts for this export")
+    facts = audit.get("factReview")
+    if not isinstance(facts, dict) or facts.get("passed") is not True:
+        raise ValueError("Complete factReview before the Taste review")
+    required(facts, "source productMarket mechanism conditions claimsAndScreens recheck")
+    source = facts["source"].strip()
+    if source.startswith("local:"):
+        if not source[6:].strip():
+            raise ValueError("Identify the local factReview source")
+    else:
+        url = urlsplit(source)
+        if url.scheme not in ("http", "https") or not url.hostname:
+            raise ValueError("Provide a factReview source URL or local: reference")
+    if facts.get("sampleLabelsAbsent") is not True:
+        raise ValueError("Remove generic sample labels and check the exported frames")
+    evidence = [audit["sha256"], project["product"], project.get("displayName"),
+                project.get("claims", []), facts]
+    return hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+
+
+def check_taste(audit, facts_digest):
+    taste = audit.get("tasteReview")
+    if not isinstance(taste, dict) or taste.get("passed") is not True:
+        raise ValueError("Complete tasteReview on the fact-checked export")
+    if taste.get("factsDigest") != facts_digest:
+        raise ValueError("Run audit --check-facts and repeat tasteReview for these facts")
+    required(taste, "composition pacing typography motionAndSound mobile recheck")
+
+
 def read_review(folder, project, *, strict):
     audit = json.loads(local(folder, "inspection.json").read_text(encoding="utf-8-sig"))
     totals = validate(folder, project, audit, strict=strict)
@@ -85,4 +123,6 @@ def validate(folder, project, audit, *, strict=True):
     if card["displayName"] != project.get("displayName", project["product"]):
         raise ValueError("Use the full project product name")
     if strict:
-        return review_details(project, audit, expected)
+        totals = review_details(project, audit, expected)
+        check_taste(audit, check_facts(folder, project, audit))
+        return totals

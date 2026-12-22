@@ -19,8 +19,11 @@ def main():
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
         if name == "audit":
-            cmd.add_argument("--check", action="store_true",
-                             help="Validate inspection.json without recording approval")
+            group = cmd.add_mutually_exclusive_group()
+            group.add_argument("--check-facts", action="store_true",
+                               help="Check the factual review and print its digest for the Taste pass")
+            group.add_argument("--check", action="store_true",
+                               help="Validate both review passes without recording approval")
         if name in ("confirm", "gate"):
             cmd.add_argument("stage", choices=STAGES)
             if name == "confirm":
@@ -111,12 +114,16 @@ def main():
     if args.command in ("confirm", "gate"):
         print(check(folder, p, args.stage, getattr(args, "reply", None)))
     elif args.command == "audit":
-        from .inspection import read_review, template
+        from .inspection import check_facts, read_review, template
+        if args.check_facts:
+            audit = json.loads((folder / "inspection.json").read_text(encoding="utf-8-sig"))
+            print(check_facts(folder, p, audit))
+            return
         if args.check:
             _, totals = read_review(folder, p, strict=True)
             print("Reviewed framing · " + " / ".join(
                 f"{scale} {frames / FPS:.2f}s" for scale, frames in totals.items()))
-            print("Inspection record complete. No approval recorded.")
+            print("Fact and Taste review records complete. No approval recorded.")
             return
         target = folder / "inspection.template.json"
         save(target, json.dumps(template(folder, p), ensure_ascii=False, indent=2))

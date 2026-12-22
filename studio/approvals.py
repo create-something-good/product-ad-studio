@@ -32,7 +32,7 @@ def validate_benefits(p):
         raise ValueError("Choose 2–3 core benefits. Mark any additional evidence as supporting.")
 
 
-def evidence(folder, p, stage, *, new_signoff=True):
+def evidence(folder, p, stage):
     if stage == "concept":
         creative = p["creative"]
         required(creative, "choice hook audienceGoal")
@@ -73,8 +73,8 @@ def evidence(folder, p, stage, *, new_signoff=True):
         if report.get("sha256") != movie:
             raise ValueError("Review this exact cut before approval")
         from .inspection import read_review
-        # Historical approvals retain the exact signed audit and movie hash.
-        audit, _ = read_review(folder, p, strict=new_signoff)
+        # Confirmation, cut gate and delivery all require both reviews.
+        audit, _ = read_review(folder, p, strict=True)
         return [movie, report, audit, p, [digest(local(folder, x["file"])) for x in p["layers"] + p["audio"]]]
     raise ValueError("Unknown review stage")
 
@@ -102,7 +102,7 @@ def check(folder, p, stage, record=None):
             raise ValueError(f"Await explicit user approval for {current}")
         data = json.loads(path.read_text(encoding="utf-8"))
         required(data, "reply at")
-        key = fingerprint([previous, evidence(folder, p, current, new_signoff=False)])
+        key = fingerprint([previous, evidence(folder, p, current)])
         if data.get("stage") != current or data.get("version") != key:
             raise ValueError(f"{current} changed. Get fresh user approval")
         previous = fingerprint(data)
