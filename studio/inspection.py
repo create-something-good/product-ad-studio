@@ -14,7 +14,8 @@ def template(folder, project):
         end = start + segment["frames"]
         rows.append(dict(shot=segment["id"], start=start, endExclusive=end,
                          visibility="", observation="", connection="", passed=False,
-                         scale="", pacing="", surroundings="", overlayCheck=""))
+                         scale="", pacing="", surroundings="", overlayCheck="",
+                         physics=dict(frame=None, contact="", continuity="", passed=False)))
         start = end
     proof = [dict(benefit=c["benefit"], triggerFrame=None, resultFrame=None,
                   visualProof="", phoneCheck="")
@@ -24,6 +25,7 @@ def template(folder, project):
                                 claimsAndScreens="", sampleLabelsAbsent=False, recheck="", passed=False),
                 tasteReview=dict(factsDigest="", composition="", pacing="", typography="",
                                  motionAndSound="", mobile="", recheck="", passed=False),
+                physicsReview=dict(tasteDigest="", recheck="", passed=False),
                 endCard=dict(logoSource="", displayName="", conditions="", motion="", passed=False))
 
 
@@ -95,6 +97,28 @@ def check_taste(audit, facts_digest):
     required(taste, "composition pacing typography motionAndSound mobile recheck")
 
 
+def taste_digest(audit, facts_digest):
+    check_taste(audit, facts_digest)
+    return hashlib.sha256(json.dumps(audit["tasteReview"], sort_keys=True).encode()).hexdigest()
+
+
+def check_physics(audit, expected_digest):
+    review = audit.get("physicsReview")
+    if not isinstance(review, dict) or review.get("passed") is not True:
+        raise ValueError("Complete physicsReview on the exported cut")
+    if review.get("tasteDigest") != expected_digest:
+        raise ValueError("Repeat physicsReview after the Taste review changes")
+    required(review, "recheck")
+    for row in audit["segments"]:
+        start, end = row["start"], row["endExclusive"]
+        note = row.get("physics")
+        if not isinstance(note, dict) or note.get("passed") is not True:
+            raise ValueError(f"Unresolved physics at frame {start}")
+        if not integer(note.get("frame"), start, end - 1):
+            raise ValueError(f"Check physics evidence within frames {start}–{end - 1}")
+        required(note, "contact continuity")
+
+
 def read_review(folder, project, *, strict):
     audit = json.loads(local(folder, "inspection.json").read_text(encoding="utf-8-sig"))
     totals = validate(folder, project, audit, strict=strict)
@@ -124,5 +148,5 @@ def validate(folder, project, audit, *, strict=True):
         raise ValueError("Use the full project product name")
     if strict:
         totals = review_details(project, audit, expected)
-        check_taste(audit, check_facts(folder, project, audit))
+        check_physics(audit, taste_digest(audit, check_facts(folder, project, audit)))
         return totals

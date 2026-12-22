@@ -9,7 +9,7 @@ from .lineage import local, verify_take
 from .access import require_access
 from .benefits import check_script, selected
 
-STAGES = ("benefits", "concept", "storyboard", "images", "takes", "cut")
+STAGES = ("benefits", "concept", "storyboard", "images", "takes", "facts", "taste", "physics")
 
 
 def fingerprint(value):
@@ -69,7 +69,14 @@ def evidence(folder, p, stage):
                 [(s["id"], s.get("take", "v1"), seconds(s)) for s in p["shots"]]]
     if stage == "takes":
         return [verify_take(folder, shot) for shot in p["shots"]]
-    if stage == "cut":
+    if stage in ("facts", "taste"):
+        from .inspection import check_facts, taste_digest
+        audit = json.loads(local(folder, "inspection.json").read_text(encoding="utf-8-sig"))
+        facts = check_facts(folder, p, audit)
+        if stage == "facts":
+            return [facts, p, [digest(local(folder, item["file"])) for item in p["layers"] + p["audio"]]]
+        return taste_digest(audit, facts)
+    if stage == "physics":
         from .music import verify_music
         verify_music(folder, p)
         report = json.loads(local(folder, "consumer-review.json").read_text(encoding="utf-8-sig"))
@@ -78,21 +85,23 @@ def evidence(folder, p, stage):
         if report.get("sha256") != movie:
             raise ValueError("Review this exact cut before approval")
         from .inspection import read_review
-        # Confirmation, cut gate and delivery all require both reviews.
         audit, _ = read_review(folder, p, strict=True)
         return [movie, report, audit, p, [digest(local(folder, x["file"])) for x in p["layers"] + p["audio"]]]
     raise ValueError("Unknown review stage")
 
 
 def check(folder, p, stage, record=None):
+    # Legacy command spelling never bypasses the three separate review sign-offs.
+    if stage == "cut":
+        stage = "physics"
     previous = ""
     stages = STAGES[:STAGES.index(stage)+1]
     # Keep the original signature chain for local review of already approved takes.
-    # A new pitch, script, frame approval or paid submission always uses all six stages.
-    if (stage in ("takes", "cut") and "benefitSelection" not in p
+    # A new pitch, script, frame approval or paid submission always requires the current upstream approvals.
+    if (stage in ("takes", "facts", "taste", "physics") and "benefitSelection" not in p
             and (folder / ".approvals/takes.json").is_file()
             and not (folder / ".approvals/benefits.json").exists()
-            and (record is None or stage == "cut")):
+            and (record is None or stage != "takes")):
         stages = stages[1:]
     for current in stages:
         path = folder / ".approvals" / (current + ".json")

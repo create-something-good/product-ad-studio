@@ -8,15 +8,23 @@ Open this repository in Codex and paste a brief like this one.
 
 [Check first-use access](docs/approvals.md#first-use) with `python -m studio setup new` for new shots, `python -m studio setup local` for a recut or `python -m studio setup resume` for a saved remote task. These checks run offline. The [local demo](docs/demo.mp4) and local editing need no generation account.
 
-每个产品视频及改剪版都要完成 [Hook 6 双轮审查](docs/inspection.md#two-pass-review)。先核对基础事实，再独立做 Taste 审美审查。两轮都以本次导出的 MP4 为准，改片后重跑。样片说明只进审片记录，片中保留必要使用条件。
+## 三个 Role Skill，八个 Hook
+
+| 角色 | 需要人工确认的环节 |
+| --- | --- |
+| [Product Ad Director](.agents/skills/product-ad-director/SKILL.md) | ① 根据产品页确认核心卖点　② 选择创意方向　③ 确认以实景特写为主的分镜 |
+| [Video Maker](.agents/skills/video-maker/SKILL.md) | ④ 根据实景参考图生成关键帧，确认模型、用量和费用　⑤ 用选定模型生成视频，确认素材后用代码剪辑 |
+| [Product Reviewer](.agents/skills/review-product-ad/SKILL.md) | ⑥ 核实产品功能和使用条件　⑦ 进行 Taste 审美审查　⑧ 逐镜检查动作、受力和物体位置是否符合物理规律 |
+
+八个环节逐项确认。审查记录和人工确认分开保存，成片改动后重新执行第 6–8 项。
 
 Start with a [multiple-choice question about benefits](docs/approvals.md#benefit-choice). Confirm the selected benefits before developing concepts. Confirm the concept before scripting. New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.
 
 For every product, [choose recorded music licensed for free commercial advertising](docs/music.md). The renderer supports trimming, fades and automatic level changes around effects. Keep the source and dated permission records in the local project.
 
-[六个 Hook 的逐项判断与返工方法](docs/shot-review.md) · [逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json，再用 `python -m studio audit work/item --check` 预检。展示后等待用户确认 cut。
+[八个 Hook 的检查方法](docs/shot-review.md) · [逐步确认规则](docs/approvals.md) · [三项审查及交付命令](docs/inspection.md#three-pass-review)
 
-**[用户逐步确认](docs/approvals.md)**　卖点选择 → 创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
+首次使用可以直接发产品链接并说“根据这个产品页面帮我做个视频”。Codex 会先检查所需的工具和权限，再请你选择主卖点。
 
 [跨品线端到端制作手册](docs/methodology.md) · [可复制的项目工作单](docs/campaign-workbook.md)
 
@@ -97,7 +105,7 @@ python -m studio render work/t300
 
 ## 技能来源与验证
 
-- 本仓库的 [product-ad-director](.agents/skills/product-ad-director/SKILL.md) 和 [review-product-ad](.agents/skills/review-product-ad/SKILL.md) 是为该项目编写的技能。前者调度脚本、分镜与声音，后者输出带时间码的修改意见。
+- 入口是 `$product-ad-director`，制作和审查分别由 `$video-maker` 和 `$review-product-ad` 接手。
 - 新生成的人物和场景镜头须从实景图出发，使用图生图准备首尾帧。
 - 音频按素材时长安排、可独立编辑的剪辑段和图层，参考了 Remotion 官方公开 skill。默认渲染器采用 FFmpeg。这里固定参考版本，方便回溯。[Remotion 剪辑指导](https://github.com/remotion-dev/skills/blob/95b307d6c8b2de01548b5c8f8a1e396c18c83bbd/skills/remotion-best-practices/remotion-markup/video-editing.md) · [音频指导](https://github.com/remotion-dev/skills/blob/95b307d6c8b2de01548b5c8f8a1e396c18c83bbd/skills/remotion-best-practices/remotion-markup/audio.md)
 

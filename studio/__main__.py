@@ -26,10 +26,12 @@ def main():
             group = cmd.add_mutually_exclusive_group()
             group.add_argument("--check-facts", action="store_true",
                                help="Check the factual review and print its digest for the Taste pass")
+            group.add_argument("--check-taste", action="store_true",
+                               help="Validate Taste and print the digest for the physical review")
             group.add_argument("--check", action="store_true",
-                               help="Validate both review passes without recording approval")
+                               help="Validate all three review passes without recording approval")
         if name in ("confirm", "gate"):
-            cmd.add_argument("stage", choices=STAGES)
+            cmd.add_argument("stage", choices=STAGES + ("cut",))
             if name == "confirm":
                 cmd.add_argument("--reply", required=True)
         if name == "init":
@@ -126,22 +128,23 @@ def main():
     elif args.command == "benefits":
         print(question(p))
     elif args.command == "audit":
-        from .inspection import check_facts, read_review, template
-        if args.check_facts:
+        from .inspection import check_facts, read_review, template, taste_digest
+        if args.check_facts or args.check_taste:
             audit = json.loads((folder / "inspection.json").read_text(encoding="utf-8-sig"))
-            print(check_facts(folder, p, audit))
+            facts = check_facts(folder, p, audit)
+            print(taste_digest(audit, facts) if args.check_taste else facts)
             return
         if args.check:
             _, totals = read_review(folder, p, strict=True)
             print("Reviewed framing · " + " / ".join(
                 f"{scale} {frames / FPS:.2f}s" for scale, frames in totals.items()))
-            print("Fact and Taste review records complete. No approval recorded.")
+            print("Fact, Taste and physical review records complete. No approval recorded.")
             return
         target = folder / "inspection.template.json"
         save(target, json.dumps(template(folder, p), ensure_ascii=False, indent=2))
         print(target)
     elif args.command == "deliver":
-        check(folder, p, "cut")
+        check(folder, p, "physics")
         target = folder / "delivery" / "approved.mp4"
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(folder / "build/ad.mp4", target)

@@ -43,12 +43,13 @@ Record the [music decision](music.md). Include track, artist, catalog URL, licen
 
 ## D. 审片与交付
 
-每次导出按 [Hook 6 双轮审查](inspection.md#two-pass-review) 填写本版 `inspection.json`，在此分别记录结论。
+每次导出按 [Hook 6–8 三项审查](inspection.md#three-pass-review) 填写本版 `inspection.json`，在此分别记录结论。
 
 | 轮次 | 核对依据或最弱镜头 | 时间码与发现 | 修改与复验 | 结论 |
 | --- | --- | --- | --- | --- |
-| 6A 基础事实 | | | | |
-| 6B Taste 审美 | | | | |
+| 6 产品事实 | | | | |
+| 7 Taste 审美 | | | | |
+| 8 物理真实性 | | | | |
 
 | 版本与时间码 | 观察 | 暂时影响 | 修订与复验 | 确认人和状态 |
 | --- | --- | --- | --- | --- |

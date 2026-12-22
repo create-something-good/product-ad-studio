@@ -324,15 +324,39 @@ class ShotJobTests(unittest.TestCase):
             composition="The page remains in focus", pacing="Cut after the release",
             typography="Model clear of the hinge", motionAndSound="One click on contact",
             mobile="Page reads on mute", recheck="F15 shows a clear pool of light", passed=True)
+        from studio.inspection import taste_digest
+        audit["physicsReview"].update(
+            tasteDigest=taste_digest(audit, audit["tasteReview"]["factsDigest"]),
+            recheck="Lamp base stays planted after release at F15", passed=True)
+        for segment in audit["segments"]:
+            segment["physics"].update(frame=segment["start"], contact="Lamp rests on desk",
+                                      continuity="Cord stays behind the hinge", passed=True)
         return audit
 
-    def test_two_pass_template_is_unapproved(self):
+    def test_physics_covers_every_segment_and_the_latest_taste_pass(self):
+        from studio.inspection import validate
+        audit = self.completed_inspection()
+        row = audit["segments"][-1]
+        original = row["physics"]
+        for change in ({"passed": False}, {"frame": row["endExclusive"]}, {"frame": True},
+                       {"frame": row["start"] - 1}, {"contact": " "}, {"continuity": ""}):
+            row["physics"] = dict(original, **change)
+            with self.assertRaises(ValueError):
+                validate(self.folder, self.product, audit)
+        row["physics"] = original
+        audit["tasteReview"]["pacing"] = "Check the cut again"
+        with self.assertRaisesRegex(ValueError, "physicsReview"):
+            validate(self.folder, self.product, audit)
+
+    def test_three_pass_template_is_unapproved(self):
         from studio.inspection import template
         self.completed_inspection()
         draft = template(self.folder, self.product)
         self.assertIs(draft["factReview"]["passed"], False)
         self.assertIs(draft["tasteReview"]["passed"], False)
         self.assertEqual(draft["tasteReview"]["factsDigest"], "")
+        self.assertFalse(draft["physicsReview"]["passed"])
+        self.assertTrue(all(not r["physics"]["passed"] for r in draft["segments"]))
 
     def test_both_reviews_are_required_and_must_be_complete(self):
         from studio.inspection import validate
@@ -361,6 +385,10 @@ class ShotJobTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tasteReview"):
             validate(self.folder, self.product, audit)
         audit["tasteReview"]["factsDigest"] = check_facts(self.folder, self.product, audit)
+        from studio.inspection import taste_digest
+        with self.assertRaisesRegex(ValueError, "physicsReview"):
+            validate(self.folder, self.product, audit)
+        audit["physicsReview"]["tasteDigest"] = taste_digest(audit, audit["tasteReview"]["factsDigest"])
         validate(self.folder, self.product, audit)
         save(self.folder / "build/ad.mp4", "revised cut")
         with self.assertRaisesRegex(ValueError, "this export"):
@@ -386,7 +414,7 @@ class ShotJobTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "tasteReview"):
                 main()
         self.assertEqual(json.loads(path.read_text()), audit)
-        self.assertFalse((self.folder / ".approvals/cut.json").exists())
+        self.assertFalse((self.folder / ".approvals/physics.json").exists())
 
     def test_benefit_frames_and_mobile_proof(self):
         from studio.inspection import validate
@@ -445,21 +473,38 @@ class ShotJobTests(unittest.TestCase):
         self.product.update(audio=[], layers=[])
         with patch("studio.approvals.verify_take", return_value={"sha256":"test"}):
             check(self.folder, self.product, "takes", "Test approval")
+            from studio.approvals import STAGES
+            self.assertEqual(STAGES, ("benefits", "concept", "storyboard", "images", "takes",
+                                      "facts", "taste", "physics"))
+            with self.assertRaisesRegex(ValueError, "approval for facts"):
+                check(self.folder, self.product, "cut", "Skip reviews")
+            check(self.folder, self.product, "facts", "Claims verified")
+            with self.assertRaisesRegex(ValueError, "approval for taste"):
+                check(self.folder, self.product, "physics", "Skip Taste")
+            check(self.folder, self.product, "taste", "Composition reviewed")
+            with self.assertRaisesRegex(ValueError, "approval for physics"):
+                check(self.folder, self.product, "cut")
             save(self.folder / "inspection.json", json.dumps(dict(audit, benefitProof=[])))
             with self.assertRaisesRegex(ValueError, "core benefit"):
                 check(self.folder, self.product, "cut", "Incomplete review")
-            self.assertFalse((self.folder / ".approvals/cut.json").exists())
-            for review in ("factReview", "tasteReview"):
+            self.assertFalse((self.folder / ".approvals/physics.json").exists())
+            for review in ("factReview", "tasteReview", "physicsReview"):
                 incomplete = {k: v for k, v in audit.items() if k != review}
                 save(self.folder / "inspection.json", json.dumps(incomplete))
                 with self.assertRaisesRegex(ValueError, review):
                     check(self.folder, self.product, "cut", "Incomplete review")
-                self.assertFalse((self.folder / ".approvals/cut.json").exists())
+                self.assertFalse((self.folder / ".approvals/physics.json").exists())
             save(self.folder / "inspection.json", json.dumps(audit))
-            check(self.folder, self.product, "cut", "Test approval")
+            check(self.folder, self.product, "physics", "Test approval")
+            check(self.folder, self.product, "cut")
+            audit["segments"][0]["physics"]["contact"] = "Revised contact observation"
+            save(self.folder / "inspection.json", json.dumps(audit))
+            with self.assertRaisesRegex(ValueError, "physics changed"):
+                check(self.folder, self.product, "cut")
+            check(self.folder, self.product, "physics", "Rechecked contact")
             check(self.folder, self.product, "cut")
             save(self.folder / "build/ad.mp4", "different movie")
-            with self.assertRaisesRegex(ValueError, "exact cut"):
+            with self.assertRaisesRegex(ValueError, "facts for this export"):
                 check(self.folder, self.product, "cut")
 
     def test_shared_feature_cannot_double_as_upgrade(self):

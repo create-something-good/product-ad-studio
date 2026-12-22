@@ -8,11 +8,12 @@
 4. 在 project.json 中用 displayName 指定审定商品名，例如 Tapo T150。未指定时沿用 product。分镜确认会绑定该名称。
 
 <a id="two-pass-review"></a>
-## Hook 6 双轮审查
+<a id="three-pass-review"></a>
+## Hook 6–8 三项审查
 
-适用所有产品和每个新导出，包括局部改剪、换字、换音。每个版本只需一次成片确认。生成空表后，把本版观察写在 `inspection.json`，保留旧版记录。用下面的两轮分别回答“演示是否准确”和“这条广告是否好看、好懂”。
+新片、改剪、换字和换音都要检查本次导出的同一份 MP4。按下方操作生成模板并填写 inspection.json。每次只展示当前结论，收到明确肯定回复后才按[确认规则](approvals.md)记录原话。审查命令只读，不会自动批准。
 
-### 第一轮 · 基础事实审查
+### Hook 6 · 基础事实审查
 
 在 `factReview` 中填写以下内容。
 
@@ -22,9 +23,9 @@
 - 看过输出画面，确认没有 “Sample”、“Screen simulated.” 或“画面仅供参考”等通用样片提示后，才将 `sampleLabelsAbsent` 设为 true。保留必要产品条件和强制披露。不得靠删字把模拟结果包装成实测。
 - `recheck` 写出具体时间码、问题、修正和复验，或直接写核对过的画面与依据。只有未解决问题为零时才设置 `passed` 为 true。
 
-运行 `python -m studio audit work/item --check-facts`。它只打印本版视频、产品、卖点与事实记录的摘要。第一轮完成后再进入第二轮。
+运行 `python -m studio audit work/item --check-facts`。它只打印本版视频、产品、卖点与事实记录的摘要。展示结论和依据。用户明确同意后执行 `python -m studio confirm work/item facts --reply "用户原话"`，再开始审美审查。
 
-### 第二轮 · Taste 审美审查
+### Hook 7 · Taste 审美审查
 
 把第一轮摘要填入 `tasteReview.factsDigest`，独立记录以下观察。
 
@@ -32,7 +33,22 @@
 - `typography` 检查字幕、字号、避让、反差与留白。`motionAndSound` 检查动效是否必要、落点是否准确、音乐与事件声音是否互相遮挡。
 - `mobile` 记录静音小屏下实际能看懂和读清的内容。`recheck` 指出最弱一处、时间码、取舍与复验结果。确认通过后才将 `passed` 设为 true。
 
-新导出须重跑两轮。第一轮结论改变时复查第二轮并更新摘要。逐段记录、卖点证据与片尾核验仍须完成。展示前运行 `python -m studio audit work/item --check`，分开汇报两轮结论。两个命令均只读，不执行画面识别或自动批准。
+运行 `python -m studio audit work/item --check-taste`。展示审美结论和手机预览。用户确认后执行 `python -m studio confirm work/item taste --reply "用户原话"`。
+
+### Hook 8 · 物理真实性审查
+
+把上一步输出的摘要填入 `physicsReview.tasteDigest`。逐段检查接触前、受力时、松手后和遮挡后的画面。每个剪辑段分别填写 `segments[].physics`。
+
+| 字段 | 检查方法 |
+| --- | --- |
+| frame | 本段最有代表性的成片帧号，从零起算，范围为 start 到 endExclusive 前一帧 |
+| contact | 记录接触点、支撑、重量和运动方向。静止镜头记录承重或安装状态，纯图形镜头说明为何无接触动作 |
+| continuity | 跟踪固定点、数量、形状、重力、遮挡和背景，注明对比帧 |
+| passed | 确认本段无未解决的问题后才填 true |
+
+例如纸袋落桌时，追踪每根提手的两个固定点。若后侧提手穿过袋口挂到正面，即使松手时机正确也应判为失败。写明时间码、修正方式和复验结果，填入 `physicsReview.recheck`。全部片段通过后才将 `physicsReview.passed` 设为 true。以下逐段检查和片尾验证同样必做。
+
+新导出从 Hook 6 重审。事实记录变动后重做 Taste 和物理审查，Taste 记录变动后重做物理审查。若只修正物理审查记录且画面没有改变，只重新确认 Hook 8。
 
 ## 审片操作
 
@@ -77,7 +93,7 @@
 
 另填 [consumer-review.json](approvals.md)。展示本版并获得明确确认后，依次运行以下命令，替换引号内的用户原话。
 
-    python -m studio confirm work/item cut --reply "用户对本版的明确回复"
+    python -m studio confirm work/item physics --reply "用户对本版的明确回复"
     python -m studio deliver work/item
 
-换片后重新生成模板并复查。保留历史文件供查阅。成片确认、cut 检查和交付都需要双轮记录。旧表对照新模板补查后再确认。复核已有素材无需自动重提付费任务。
+换片后重新生成模板并复查。保留历史文件供查阅。交付需要三项审查及各自的确认。旧表对照新模板补查后再确认。复核已有素材无需自动重提付费任务。
