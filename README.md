@@ -8,6 +8,10 @@ Open this repository in Codex and paste a brief like this one.
 
 [Check first-use access](docs/approvals.md#first-use) with `python -m studio setup new` for new shots, `python -m studio setup local` for a recut or `python -m studio setup resume` for a saved remote task. These checks run offline. The [local demo](docs/demo.mp4) and local editing need no generation account.
 
+## Product Ad Studio 的剪辑风格
+
+我们用实景特写讲清一个卖点。先拍使用场景，在关键动作发生时切到产品，再让观众看清结果。字幕和动效只补充画面里看不见的信息，音效跟着动作走，片尾留足时间看清品牌和型号。
+
 ## 三个 Role Skill，八个 Hook
 
 | 角色 | 需要人工确认的环节 |
