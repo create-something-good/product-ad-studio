@@ -78,7 +78,7 @@ def review(folder, p, movie):
         folder / "review.md",
         "# "
         + p["product"]
-        + "\n\n逐行查看 contact.jpg 的首、中、尾帧，再连续播放成片。\n\n- [ ] 5A 基础事实审查。核对型号、来源、真实用法、主张、使用条件与界面，去掉样片提示字，运行 audit --check-facts。\n- [ ] 5B Taste 审美审查。复看构图、节奏、排版、动效与声音，在同一版完成 audit --check。\n\n"
+        + "\n\n逐行查看 contact.jpg 的首、中、尾帧，再连续播放成片。\n\n- [ ] 6A 基础事实审查。核对型号、来源、真实用法、主张、使用条件与界面，去掉样片提示字，运行 audit --check-facts。\n- [ ] 6B Taste 审美审查。复看构图、节奏、排版、动效与声音，在同一版完成 audit --check。\n\n"
         + "\n".join(rows)
         + "\n\n- [ ] 静音后卖点清楚，缩小画面仍能读出型号\n- [ ] 开声复听人声、音乐与动作的先后和音量\n- [ ] 核对素材授权、事实依据及此次导出对应的投放规格\n",
     )

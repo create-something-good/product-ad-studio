@@ -71,6 +71,13 @@ class ShotJobTests(unittest.TestCase):
         for shot in self.product["shots"]:
             shot["scene"] = "Desk"
             shot["framing"] = [dict(frames=shot["frames"], scale="close", detail="Hinge")]
+        self.product["benefitSelection"] = dict(
+            market="US", candidates={
+                str(i): {k: c[k] for k in ("benefit", "source", "limits")}
+                for i, c in enumerate(self.product["claims"])},
+            options={"A": ["0", "1"], "B": ["1", "0"]},
+            recommended="A", reason="Show the light first", choice="A")
+        check(self.folder, self.product, "benefits", "A")
         for stage in ("concept", "storyboard"):
             check(self.folder, self.product, stage, "Approved test fixture")
         prepare(self.folder, self.product)
@@ -102,6 +109,21 @@ class ShotJobTests(unittest.TestCase):
         )
         self.env.start()
         self.addCleanup(self.env.stop)
+
+    def test_changed_benefits_block_submissions_and_script(self):
+        self.product["benefitSelection"]["choice"] = "B"
+        self.args.submit = True
+        with patch.object(ark, "request") as api:
+            for action in (self.run_job, lambda: produce(self.folder, self.product, self.args)):
+                with self.assertRaisesRegex(ValueError, "benefits changed"):
+                    action()
+            api.assert_not_called()
+        check(self.folder, self.product, "benefits", "B")
+        with self.assertRaisesRegex(ValueError, "concept changed"):
+            check(self.folder, self.product, "storyboard")
+        check(self.folder, self.product, "concept", "New concept")
+        with self.assertRaisesRegex(ValueError, "approved benefits"):
+            check(self.folder, self.product, "storyboard", "Wrong order")
 
     def test_split_shot_framing(self):
         shot = self.product["shots"][0]

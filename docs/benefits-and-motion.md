@@ -8,7 +8,7 @@ Before pitching either concept, give the shopper **two or three independent reas
 2. For each candidate, finish “When ___ happens, I can ___ because ___.” Name the alternative the shopper would otherwise use. Keep the exact source and its qualifier. Drop claims that require an unverified setting, accessory, performance comparison or test.
 3. Group candidates by outcome. Ask whether removing a claim would leave a different shopper question unanswered. Two probe locations support one detection benefit. Two distinct ways a person receives a warning can solve different problems. A compatibility requirement belongs alongside the claim it limits.
 4. Rank the remaining candidates by relevance to this audience, difference from the baseline and strength of proof. Prefer a clearly visible change over a second specification. Choose the lead and one or two complements. Save the strongest rejected candidate and the reason. If only one survives, investigate a different use, installation or ownership question. Report a gap if the evidence still falls short.
-5. Show both concepts against the same shortlist. For each benefit write the shopper question, the shot, what changes, what the picture cannot reveal, when a graphic would help, and the factual limit. A director must still catch paraphrases.
+5. Present the [benefit choice](approvals.md#benefit-choice) and stop for the user’s selection. After approval, pitch both concepts against the same selected priorities. Wait for concept approval before writing the script. For each benefit write the shopper question, the shot, what changes, what the picture cannot reveal, when a graphic would help, and the factual limit. A director must still catch paraphrases.
 
 ## 2. Decide what the viewer needs to see next
 

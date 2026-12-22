@@ -1,6 +1,6 @@
 # 跨品线产品广告制作手册
 
-**[用户逐步确认](approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
+**[用户逐步确认](approvals.md)**　卖点选择 → 创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
 
 从一份商品资料和一个投放目标出发，完成可交付视频，并把结果带回下一轮创作。每个项目共用这套决策顺序，卖点、证据、镜头和节奏根据商品与广告位填写。用[项目工作单](campaign-workbook.md)贯穿全程。
 
@@ -22,7 +22,7 @@ For every SKU, review [benefits and motion](benefits-and-motion.md) and [music l
 - **差异意义**。它改变了使用体验、适用场景、安装条件、操作步骤或选错型号的风险吗？
 - **可证明性**。能拍下动作和结果，还是只能依据规格、图示或测试数据说明？
 
-Extract [two or three distinct buying reasons](benefits-and-motion.md) for every SKU. Connect them with one lead promise. Explain the benefit, proof and limits before assigning a shot or a graphic. See [product evidence](../.agents/skills/product-ad-director/references/product-proof.md).
+Extract [two or three distinct buying reasons](benefits-and-motion.md) for every SKU. Use the [benefit question](approvals.md#benefit-choice) and wait for a choice before proposing either concept. Connect the selected benefits with one lead promise. Explain the benefit, proof and limits before assigning a shot or a graphic. See [product evidence](../.agents/skills/product-ad-director/references/product-proof.md).
 
 ## 3. 选适合品线的证明方式
 

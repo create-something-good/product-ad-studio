@@ -42,7 +42,10 @@ def produce(folder, p, args):
         jobs.append(Namespace(shot=sid, take=take, first=first, last=last,
                               resume=state.exists(), submit=not state.exists(), wait=0))
         print(sid, take, duration, "resume" if state.exists() else "new")
-    save(folder / "storyboard.md", board(p))
+    if not args.resume:
+        from .approvals import check
+        check(folder, p, "storyboard")
+        save(folder / "storyboard.md", board(p))
     print(f"New generation: {pending} seconds")
     if not (args.submit or args.resume):
         return

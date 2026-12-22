@@ -7,8 +7,9 @@ from datetime import datetime, timezone
 from .core import digest, framing_totals, required, save
 from .lineage import local, verify_take
 from .access import require_access
+from .benefits import check_script, selected
 
-STAGES = ("concept", "storyboard", "images", "takes", "cut")
+STAGES = ("benefits", "concept", "storyboard", "images", "takes", "cut")
 
 
 def fingerprint(value):
@@ -34,6 +35,9 @@ def validate_benefits(p):
 
 
 def evidence(folder, p, stage):
+    if stage == "benefits":
+        selected(p)
+        return [p["product"], p.get("displayName", p["product"]), p["audience"], p["benefitSelection"]]
     if stage == "concept":
         creative = p["creative"]
         required(creative, "choice hook audienceGoal")
@@ -82,13 +86,24 @@ def evidence(folder, p, stage):
 
 def check(folder, p, stage, record=None):
     previous = ""
-    for current in STAGES[:STAGES.index(stage)+1]:
+    stages = STAGES[:STAGES.index(stage)+1]
+    # Keep the original signature chain for local review of already approved takes.
+    # A new pitch, script, frame approval or paid submission always uses all six stages.
+    if (stage in ("takes", "cut") and "benefitSelection" not in p
+            and (folder / ".approvals/takes.json").is_file()
+            and not (folder / ".approvals/benefits.json").exists()
+            and (record is None or stage == "cut")):
+        stages = stages[1:]
+    for current in stages:
         path = folder / ".approvals" / (current + ".json")
         if current == stage and record is not None:
             reply = record.strip()
             if not reply:
                 raise ValueError("An explicit user decision is required")
+            if current == "benefits":
+                selected(p, reply)
             if current == "storyboard":
+                check_script(p)
                 validate_benefits(p)
                 framing_totals(p)
             if current == "images":

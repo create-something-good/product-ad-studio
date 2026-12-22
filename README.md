@@ -4,19 +4,19 @@
 
 Open this repository in Codex and paste a brief like this one.
 
-> Use $product-ad-director to make a 15-second English ad for [product URL] for Amazon US. The audience is [buyer]. Show [real use case]. I have [files or no footage]. Check access first and recommend what I need. Show me two concepts before you storyboard.
+> Use $product-ad-director to make a 15-second English ad for [product URL] for Amazon US. The audience is [buyer]. Show [real use case]. I have [files or no footage]. Check access first and recommend what I need. Ask me to choose the lead and supporting benefits first. Wait for my choice before proposing concepts or writing a script.
 
 [Check first-use access](docs/approvals.md#first-use) with `python -m studio setup new` for new shots, `python -m studio setup local` for a recut or `python -m studio setup resume` for a saved remote task. These checks run offline. The [local demo](docs/demo.mp4) and local editing need no generation account.
 
-每个产品视频及改剪版都要完成 [Hook 5 双轮审查](docs/inspection.md#two-pass-review)。先核对基础事实，再独立做 Taste 审美审查。两轮都以本次导出的 MP4 为准，改片后重跑。样片说明只进审片记录，片中保留必要使用条件。
+每个产品视频及改剪版都要完成 [Hook 6 双轮审查](docs/inspection.md#two-pass-review)。先核对基础事实，再独立做 Taste 审美审查。两轮都以本次导出的 MP4 为准，改片后重跑。样片说明只进审片记录，片中保留必要使用条件。
 
-Start with [two or three buying reasons and a plan for motion](docs/benefits-and-motion.md). New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.
+Start with a [multiple-choice question about benefits](docs/approvals.md#benefit-choice). Confirm the selected benefits before developing concepts. Confirm the concept before scripting. New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.
 
 For every product, [choose recorded music licensed for free commercial advertising](docs/music.md). The renderer supports trimming, fades and automatic level changes around effects. Keep the source and dated permission records in the local project.
 
-[五个 Hook 的逐项判断与返工方法](docs/shot-review.md) · [逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json，再用 `python -m studio audit work/item --check` 预检。展示后等待用户确认 cut。
+[六个 Hook 的逐项判断与返工方法](docs/shot-review.md) · [逐段审片与交付检查](docs/inspection.md) · 渲染后运行 `python -m studio audit work/item`，填写 inspection.json，再用 `python -m studio audit work/item --check` 预检。展示后等待用户确认 cut。
 
-**[用户逐步确认](docs/approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
+**[用户逐步确认](docs/approvals.md)**　卖点选择 → 创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
 
 [跨品线端到端制作手册](docs/methodology.md) · [可复制的项目工作单](docs/campaign-workbook.md)
 
@@ -42,7 +42,7 @@ Open `work/lamp/build/ad.mp4` to check the local toolchain. The offline fixture 
 
 在仓库根目录打开 Codex，提供产品链接和已有素材。可直接使用下面的简报。
 
-> 用 $product-ad-director 为这个产品制作 15 秒英文广告。查证主卖点，找实景照片，先用图生图做好所有首尾帧，再逐镜核对场景、故事线和运镜。用火山方舟 Seedance 图生视频完成全片，剪辑、加卖点和型号、审片并交付可编辑工程。产品页为……。本轮允许生成的素材总秒数为……。
+> 用 $product-ad-director 为这个产品制作 15 秒英文广告。先查证候选卖点，给我一道选择题确定主卖点和辅助卖点。等我选完再提创意，创意确认后再写脚本和分镜。分镜确认后找实景照片，先用图生图做好所有首尾帧，再逐镜核对场景、故事线和运镜。用火山方舟 Seedance 图生视频完成全片，剪辑、加卖点和型号、审片并交付可编辑工程。产品页为……。本轮允许生成的素材总秒数为……。
 
 从 [全片工作流](docs/seedance.md) 开始。新工程默认走 Seedance。需要 Python 3.11+、Pillow、FFmpeg、ffprobe、图生图工具和已开通的方舟模型。将 ARK_API_KEY 与 ARK_MODEL 放进调用进程环境，仓库不会自动读取其他项目的账户。
 

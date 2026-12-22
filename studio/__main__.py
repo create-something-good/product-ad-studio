@@ -7,6 +7,7 @@ from pathlib import Path
 from .core import FPS, ROOT, board, project, save
 from .ark import generate
 from .access import guidance
+from .benefits import question, check_script
 from .render import render
 from .production import produce
 from .direction import prepare
@@ -18,7 +19,7 @@ def main():
     sub = cli.add_subparsers(dest="command", required=True)
     setup = sub.add_parser("setup", help="Explain API needs offline, without printing secrets")
     setup.add_argument("mode", choices=("new", "local", "resume"), nargs="?", default="new")
-    for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "audit", "deliver"):
+    for name in ("init", "benefits", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "audit", "deliver"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
         if name == "audit":
@@ -99,6 +100,8 @@ def main():
                         product=args.product,
                         production="seedance",
                         stagedReview=True,
+                        benefitSelection=dict(market="", candidates={}, options={},
+                                              recommended="", reason="", choice=""),
                         creative=dict(options={}, choice="", hook="", audienceGoal=""),
                         model="",
                         claims=[],
@@ -120,6 +123,8 @@ def main():
     p = project(folder)
     if args.command in ("confirm", "gate"):
         print(check(folder, p, args.stage, getattr(args, "reply", None)))
+    elif args.command == "benefits":
+        print(question(p))
     elif args.command == "audit":
         from .inspection import check_facts, read_review, template
         if args.check_facts:
@@ -144,6 +149,9 @@ def main():
     elif args.command == "keyframes":
         prepare(folder, p)
     elif args.command == "plan":
+        if p.get("stagedReview") or p.get("production") == "seedance" or "benefitSelection" in p:
+            check(folder, p, "concept")
+            check_script(p)
         save(folder / "storyboard.md", board(p))
         print(folder / "storyboard.md")
     elif args.command == "produce":

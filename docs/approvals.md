@@ -2,7 +2,7 @@
 
 ## First use
 
-At the start of Hook 1, identify the work from the brief and available assets. If it is unclear, ask whether the user has usable footage or needs new shots. Recommend local editing when the footage already covers the action. Give the user a concrete recommendation and explain what to request from their admin. This check belongs to the existing five approvals.
+At the start of Hook 1, identify the work from the brief and available assets. If it is unclear, ask whether the user has usable footage or needs new shots. Recommend local editing when the footage already covers the action. Give the user a concrete recommendation and explain what to request from their admin. This check belongs to the existing six approvals.
 
 | Task | Offline command | What to ask for |
 | --- | --- | --- |
@@ -18,9 +18,44 @@ Check image editing separately in the host. If unavailable, recommend enabling a
 
 Setup checks only the calling process. It cannot confirm permissions, model availability, quota or pricing. For an access error, ask the admin to verify the account and model or original task. Check an uncertain submission in Ark before retrying. Continue offline work within existing approvals.
 
-At Hook 3, show the actual model, keyframes, per-shot durations, total new seconds and applicable charges or pricing uncertainties. Wait for explicit approval before paid generation. The 15-second edit can require more than 15 seconds of raw footage. A model change requires renewed approval.
+At Hook 4, show the actual model, keyframes, per-shot durations, total new seconds and applicable charges or pricing uncertainties. Wait for explicit approval before paid generation. The 15-second edit can require more than 15 seconds of raw footage. A model change requires renewed approval.
 
-## Five approvals
+## Benefit choice
+
+**第 1/6 个 Hook 只选卖点。** 核对型号、市场、受众、产品页和说明书。用用户的语言列出有依据的候选卖点、各自能解决的问题和必要条件。用 `python -m studio benefits work/item` 检查选项。这个命令只展示选择题，不记录同意。
+
+优先使用当前客户端的交互式单选题（可用时调用 `request_user_input_async`），给出 2～3 组短选项。每组第一个是主卖点，其余 1～2 个是辅助卖点。推荐项排第一，说明理由。允许用户另选组合或调换主次，修改后重新展示选择题。只核实到两个卖点时可让用户决定主次，不为凑选项虚构功能。证据不足时先报告缺口。没有按钮时用字母选项并等待回复。
+
+例如，面向可能不在家的 T300 用户，建议优先讲清楚漏水后如何收到提醒。手机通知需要兼容的 Hub。展示选项前提供对应市场的产品资料。
+
+**这支片最想让用户记住什么？**
+
+- A｜优先讲手机漏水提醒，辅助讲滴水和积水检测（推荐）
+- B｜优先讲滴水和积水检测，辅助讲本地报警
+- C｜优先讲本地报警，辅助讲手机漏水提醒
+
+此时不展示创意、台词、脚本或分镜。默认勾选、初始需求和“继续”均不构成选择。只在收到真实选择后写入 `choice`，用原回复执行 `python -m studio confirm work/item benefits --reply "实际选项字母或按钮原文"`。若回复含糊或要求换组合，先更新选项，再请用户点选。检查 `python -m studio gate work/item benefits` 后才提创意。创意另选一次，`gate work/item concept` 通过后才写脚本。
+
+在新建的 project.json 里先填写 product 和 audience，保留占位镜头。按下面的格式填写 benefitSelection。实际项目使用查证过的来源。选项标签为大写字母，choice 初始留空。
+
+```json
+{
+  "market": "US",
+  "candidates": {
+    "alert": {"benefit": "手机收到漏水通知", "source": "https://www.tp-link.com/us/smart-home/smart-sensor/tapo-t300/", "limits": "需要兼容的 Tapo Hub 和 App 设置"},
+    "water": {"benefit": "检测滴水和积水", "source": "https://www.tp-link.com/us/smart-home/smart-sensor/tapo-t300/", "limits": "水需要接触对应探针"},
+    "alarm": {"benefit": "现场响起警报", "source": "https://www.tp-link.com/us/smart-home/smart-sensor/tapo-t300/", "limits": "不保证在其他房间能听见"}
+  },
+  "options": {"A": ["alert", "water"], "B": ["water", "alarm"], "C": ["alarm", "alert"]},
+  "recommended": "A",
+  "reason": "用户外出时最关心能否及时得知漏水。",
+  "choice": ""
+}
+```
+
+按已选顺序把 benefit、source、limits 原样写入核心 claims，再补分镜证据。辅助卖点也是核心 claims。只有佐证细节才标 supporting，不得用它夹带未选卖点。主次、范围或依据变化后，从卖点重新确认。只调剪辑且卖点不变时保留原确认。已确认回片的旧项目仍可本地复看和交付，旧记录不能授权新增生成。程序只核对记录，无法识别代答。
+
+## Six approvals
 
 逐步使用[现场动作、节奏和动效检查](shot-review.md)。修改既有片段时回到最早受影响的节点。只改剪辑、速度、音效或图层时重新执行成片审查，原始回片和生成用量未变的部分保留原确认。
 
@@ -28,6 +63,7 @@ At Hook 3, show the actual model, keyframes, per-shot durations, total new secon
 
 | 阶段 | 先展示 | 用户同意后开放 |
 | --- | --- | --- |
+| benefits | 候选卖点、来源、必要条件和 2～3 组选择题，标明主次和推荐理由 | 仅按用户选定的卖点提出创意 |
 | concept | 至少两条创意、开头两秒的吸引点、目标人群和购买理由 | 逐秒脚本和分镜 |
 | storyboard | 逐镜时间、景别时长、全景理由、场景、动作、卖点依据、字幕、运镜及衔接 | 查找实景、图生图首尾帧及关键中间帧 |
 | images | 整套图片与原图、尺寸来源和比例对照、导演检查、每条生成时长、模型、本轮总秒数和计费说明 | 仅本版本 Seedance 图生视频 |
@@ -38,7 +74,7 @@ At Hook 3, show the actual model, keyframes, per-shot durations, total new secon
 
 ## 怎样填写项目
 
-- 新工程保留 stagedReview 为 true。在 project.json 中填写 creative，含 options 对象（至少两个方向）、choice（所选键）、hook 和 audienceGoal。先填 product、audience、benefit 和 evidence，然后记录 concept。
+- 新工程保留 stagedReview 为 true。先确认 benefits，再在 project.json 中填写 creative，含 options 对象（至少两个方向）、choice（所选键）、hook 和 audienceGoal。先填 product、audience、benefit 和 evidence，然后记录 concept。
 - Fill in scene, camera, prompt, first and last for each shot. Use [two or three core benefits](benefits-and-motion.md) in claims, with benefit, question, source, shot, proof, motion and limits. Mark extra evidence as supporting. Run plan and show the result. Use the shots needed to demonstrate those benefits. A single take can cover several beats.
 - 填写 model 为实际使用的 ARK_MODEL。按 [生成流程](seedance.md) 完成关键帧、审查、离线 produce 用量预览。向用户同时展示图片、故事线及付费范围，获得 images 确认后再提交。
 - 回片后看每条视频，向用户展示并等待 takes 确认。剪辑后以普通消费者的视角检查商品、问题、差异、记忆点及下一步行动。在 consumer-review.json 中填 product、problem、difference、recall、nextAction 和 build/technical.json 里的 sha256。同时完成[逐段审片表](inspection.md)。收到 cut 确认后运行 `python -m studio deliver work/item`，得到 delivery/approved.mp4。
@@ -46,12 +82,13 @@ At Hook 3, show the actual model, keyframes, per-shot durations, total new secon
 
 ## 景别与实物比例
 
-1. Hook 1 先读具体型号的产品资料、使用说明和安装示例，确认使用者、安装位置、触发条件、设备响应、依赖配件及限制。创意默认全景 0 秒，以产品实景微距、局部动作和场景特写表达每个核心卖点。避免全屋、跨房间、长距离行走或以交代环境为主的镜头。
-2. 新分镜在各 shot 的 `framing` 数组里按剪入顺序填写分段。每段的 `frames` 为正整数，总和等于该镜帧数。`scale` 选 wide、medium、close 或 macro。`detail` 写可见证据，wide 另填 `wideReason` 说明近景交代不了什么。运行 plan 展示各景别秒数和切换点。按最终时间线计时，不能把整条生成时长算作全景。
-   Hook 2 优先拆为“触发特写 → 产品细节 → 结果特写”。逐项给出真实作用点、前后状态和可见证据。全景例外须在同一轮分镜确认中明确征得用户对具体段落的同意，在 wideApproval 记录其决定。仅有导演理由不能放行。不得把普通继续指令当作全景许可。
-3. Hook 3 在 direction.json 的 `productScale` 填写 `dimensions`（型号、尺寸、单位及测量范围）、`source`（规格网址或 local: 实物资料）、`anchor`（同平面参照物和尺寸依据）、`comparison`（预期比例、画面对照与局限）。按相同方向比较，说明透视、安装角和遮挡。手指只辅助判断。区分实测、场景设定和估计值。逐镜在 realism.scale 记录所见。比对触发前、中、后帧，确认实际感应部位、安装方向和环境固定点。
-4. Hook 4 逐帧核对触发是否先于响应、效果是否来自正确设备。比对机身、支架、接触阴影，以及遮挡前后的桌角、桌腿、柜门、门框和墙缝。局部伸缩、弯折、漂移或凭空消失须标时间码并排除。核对鞋袜、落脚、重心和接触受力。镜头靠近时周边参照物同步遵循透视规律。
-5. Hook 5 按实际剪入画面复核零全景、特写清晰度、固定环境与产品比例。先静音看无字版，能否指出使用方法、什么触发、哪件设备响应、用户得到什么。再看成片和手机预览。动效只解释真实发生的事件，不可伪造发光、波束、界面、即时响应或功能。检查必要条件。程序核验记录是否齐全，实际比例和功能由导演复查。
+1. Hook 1 核实卖点，展示选择题，等待用户确认主次。
+2. Hook 2 先读具体型号的产品资料、使用说明和安装示例，确认使用者、安装位置、触发条件、设备响应、依赖配件及限制。创意默认全景 0 秒，以产品实景微距、局部动作和场景特写表达每个核心卖点。避免全屋、跨房间、长距离行走或以交代环境为主的镜头。
+3. 新分镜在各 shot 的 `framing` 数组里按剪入顺序填写分段。每段的 `frames` 为正整数，总和等于该镜帧数。`scale` 选 wide、medium、close 或 macro。`detail` 写可见证据，wide 另填 `wideReason` 说明近景交代不了什么。运行 plan 展示各景别秒数和切换点。按最终时间线计时，不能把整条生成时长算作全景。
+   Hook 3 优先拆为“触发特写 → 产品细节 → 结果特写”。逐项给出真实作用点、前后状态和可见证据。全景例外须在同一轮分镜确认中明确征得用户对具体段落的同意，在 wideApproval 记录其决定。仅有导演理由不能放行。不得把普通继续指令当作全景许可。
+4. Hook 4 在 direction.json 的 `productScale` 填写 `dimensions`（型号、尺寸、单位及测量范围）、`source`（规格网址或 local: 实物资料）、`anchor`（同平面参照物和尺寸依据）、`comparison`（预期比例、画面对照与局限）。按相同方向比较，说明透视、安装角和遮挡。手指只辅助判断。区分实测、场景设定和估计值。逐镜在 realism.scale 记录所见。比对触发前、中、后帧，确认实际感应部位、安装方向和环境固定点。
+5. Hook 5 逐帧核对触发是否先于响应、效果是否来自正确设备。比对机身、支架、接触阴影，以及遮挡前后的桌角、桌腿、柜门、门框和墙缝。局部伸缩、弯折、漂移或凭空消失须标时间码并排除。核对鞋袜、落脚、重心和接触受力。镜头靠近时周边参照物同步遵循透视规律。
+6. Hook 6 按实际剪入画面复核零全景、特写清晰度、固定环境与产品比例。先静音看无字版，能否指出使用方法、什么触发、哪件设备响应、用户得到什么。再看成片和手机预览。动效只解释真实发生的事件，不可伪造发光、波束、界面、即时响应或功能。检查必要条件。程序核验记录是否齐全，实际比例和功能由导演复查。
 
 例如 T300 要看到水实际到达正确的感应触点，再表现有依据的报警结果。T100 展示人经过感应区域和兼容灯亮起，稍后无活动再熄灯，交代 Hub、兼容灯及自动化设置。不同型号分别查证，不能把一款的触发方式套给另一款。
 

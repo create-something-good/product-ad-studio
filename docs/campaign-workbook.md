@@ -12,6 +12,15 @@
 
 看完只记住的一句话：
 
+## 卖点选择题
+
+| 选项 | 主卖点 | 辅助卖点 | 证据与限制 | 推荐理由 |
+| --- | --- | --- | --- | --- |
+| A | | | | |
+| B | | | | |
+
+收到用户选择后记录选项及主次。运行 benefits 检查后再提创意，创意确认后写脚本。
+
 ## B. 声明和证据
 
 Choose [two or three core benefits](benefits-and-motion.md) before pitching. For each, write the shopper question, observed change, source, limitation, space reserved for graphics and the action that triggers or clears a cue. Record the strongest omitted candidate and why it lost priority.
@@ -34,12 +43,12 @@ Record the [music decision](music.md). Include track, artist, catalog URL, licen
 
 ## D. 审片与交付
 
-每次导出按 [Hook 5 双轮审查](inspection.md#two-pass-review) 填写本版 `inspection.json`，在此分别记录结论。
+每次导出按 [Hook 6 双轮审查](inspection.md#two-pass-review) 填写本版 `inspection.json`，在此分别记录结论。
 
 | 轮次 | 核对依据或最弱镜头 | 时间码与发现 | 修改与复验 | 结论 |
 | --- | --- | --- | --- | --- |
-| 5A 基础事实 | | | | |
-| 5B Taste 审美 | | | | |
+| 6A 基础事实 | | | | |
+| 6B Taste 审美 | | | | |
 
 | 版本与时间码 | 观察 | 暂时影响 | 修订与复验 | 确认人和状态 |
 | --- | --- | --- | --- | --- |
