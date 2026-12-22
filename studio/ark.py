@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from .direction import reviewed
+from .access import require_access
 from .lineage import check_frames, record_download
 from .core import FPS, digest, save, stream
 
@@ -17,9 +18,8 @@ API = "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks"
 
 
 def request(task="", payload=None):
-    token = os.environ.get("ARK_API_KEY")
-    if not token:
-        raise ValueError("Set ARK_API_KEY in this process.")
+    require_access("resume" if task else "new")
+    token = os.environ["ARK_API_KEY"]
     if task and not re.fullmatch(r"[a-zA-Z0-9_-]+", task):
         raise ValueError("Invalid Ark task id")
     req = urllib.request.Request(
@@ -34,6 +34,12 @@ def request(task="", payload=None):
         with urllib.request.urlopen(req, timeout=60) as result:
             return json.load(result)
     except urllib.error.HTTPError as err:
+        if err.code in (401, 403):
+            scope = "the original task" if task else "the approved Seedance model"
+            raise ValueError(
+                f"Ark HTTP {err.code}. Can your admin verify the Ark key and access to {scope}? "
+                "Keep the key private. Check task status in Ark before retrying."
+            ) from None
         try:
             detail = json.loads(err.read()).get("error", {})
         except (ValueError, AttributeError):
@@ -96,8 +102,6 @@ def generate(folder, p, args):
             return
         from .approvals import before_submit
         before_submit(folder, p, shot, args.take)
-        if not model or not os.environ.get("ARK_API_KEY"):
-            raise ValueError("Set ARK_MODEL and ARK_API_KEY before submission")
         content = [{"type": "text", "text": summary["prompt"]}]
         for role, path in (("first_frame", args.first), ("last_frame", args.last)):
             if path:

@@ -5,6 +5,10 @@ description: 从产品页或商品资料制作完整的 15 秒 Seedance 商业�
 
 在 product-ad-studio 仓库根目录工作。新片先读[制作手册](../../../docs/methodology.md)和[生成与交付流程](../../../docs/seedance.md)，建立[项目工作单](../../../docs/campaign-workbook.md)。已有成片的小修先看母片，只改用户指定的部分。
 
+## First use
+
+Before the first concept or service call, follow [the access check](../../../docs/approvals.md#first-use). Run `python -m studio setup new`, `python -m studio setup local` or `python -m studio setup resume` for the requested work. Explain your recommendation in the user's language and ask directly for the missing capability or settings. If the route is unclear, ask whether they have footage or need new shots and recommend a route. Keep working on the brief while access is pending. Never ask for a raw key.
+
 ## Select the buying reasons before pitching
 
 Read [Benefits and motion](../../../docs/benefits-and-motion.md) first. For every product, extract two or three distinct core benefits from verified SKU evidence. Present them in buyer priority order with both concepts. Merge overlapping specs, keep one lead promise, and name the strongest omitted feature and why. If evidence falls short, identify the gap. Never pad the count.

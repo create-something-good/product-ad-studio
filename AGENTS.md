@@ -1,5 +1,7 @@
 # Product videos
 
+At first use, follow the [access check](docs/approvals.md#first-use) before pitching or calling a service. Recommend the API for the work needed, ask directly about missing access and keep planning offline. Skip generation setup for local edits and exports.
+
 Use this workflow for every product line and every recut in this repository.
 
 Apply the [five review hooks](docs/shot-review.md) to the actual footage. Start with real-world detail shots. Verify the mechanism, physical scale, action timing and background before adding effects. Run `python -m studio audit work/item --check` before presenting a new cut. This checks the record and never records consent.

@@ -1,5 +1,7 @@
 # 五个 Hook 怎样检查产品片
 
+Start Hook 1 with the [first-use access check](approvals.md#first-use). At Hook 3, recheck missing access and confirm the actual model, cost basis and maximum new seconds with the frames. Access alone never authorizes a paid call.
+
 适用于所有品线的新片和改剪。沿用[五次确认](approvals.md)。每次向用户展示本轮证据、发现的问题和下一步范围。发现问题先纠正，再展示修改后的版本。下面的例子用于选择检查方法，具体时间取自本片素材。
 
 ## 1 · 创意前先弄懂产品

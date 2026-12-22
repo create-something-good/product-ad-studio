@@ -1,5 +1,13 @@
 # Product Ad Studio
 
+## Start in Codex
+
+Open this repository in Codex and paste a brief like this one.
+
+> Use $product-ad-director to make a 15-second English ad for [product URL] for Amazon US. The audience is [buyer]. Show [real use case]. I have [files or no footage]. Check access first and recommend what I need. Show me two concepts before you storyboard.
+
+[Check first-use access](docs/approvals.md#first-use) with `python -m studio setup new` for new shots, `python -m studio setup local` for a recut or `python -m studio setup resume` for a saved remote task. These checks run offline. The [local demo](docs/demo.mp4) and local editing need no generation account.
+
 每个产品视频及改剪版都要完成 [Hook 5 双轮审查](docs/inspection.md#two-pass-review)。先核对基础事实，再独立做 Taste 审美审查。两轮都以本次导出的 MP4 为准，改片后重跑。样片说明只进审片记录，片中保留必要使用条件。
 
 Start with [two or three buying reasons and a plan for motion](docs/benefits-and-motion.md). New storyboard sign-offs check the evidence for each core benefit. Use shot-relative cues to time graphics and sound after reviewing the footage.

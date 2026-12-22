@@ -1,5 +1,27 @@
 # 用户逐步确认
 
+## First use
+
+At the start of Hook 1, identify the work from the brief and available assets. If it is unclear, ask whether the user has usable footage or needs new shots. Recommend local editing when the footage already covers the action. Give the user a concrete recommendation and explain what to request from their admin. This check belongs to the existing five approvals.
+
+| Task | Offline command | What to ask for |
+| --- | --- | --- |
+| Edit, review or export local footage | `python -m studio setup local` | No generation API. Use the supplied files and local FFmpeg. |
+| Retrieve a previously submitted remote task | `python -m studio setup resume` | Access to the original Ark task via `ARK_API_KEY`. Use `--resume` and do not submit another job. |
+| Generate new shots | `python -m studio setup new` | Check for an image editor such as Codex imagegen. For video, recommend [Volcengine Ark](https://docs.volcengine.com/docs/ark/create-video-generation-task-api?lang=zh) with Seedance 2.5 Flash if the account supports first and last frames at 720p. Ask only for missing settings. |
+
+If both video settings are missing, ask directly in the user's language.
+
+> I recommend Seedance 2.5 Flash through Volcengine Ark because it can use our approved first and last frames. Can you or your admin configure an authorized API key in `ARK_API_KEY` and the enabled model or endpoint ID in `ARK_MODEL` for this session? Please use your secret manager and tell me when it's ready. Keep the key private. I can work on the brief and concepts meanwhile.
+
+Check image editing separately in the host. If unavailable, recommend enabling an approved image-to-image tool or supplying verified keyframes with their source and edit history. If the team uses a different provider, ask which approved endpoint they can access and check adapter compatibility before promising generation. The current video adapter targets Ark in Beijing. Confirm that the reference material can go there. Never reuse another project's credentials without permission.
+
+Setup checks only the calling process. It cannot confirm permissions, model availability, quota or pricing. For an access error, ask the admin to verify the account and model or original task. Check an uncertain submission in Ark before retrying. Continue offline work within existing approvals.
+
+At Hook 3, show the actual model, keyframes, per-shot durations, total new seconds and applicable charges or pricing uncertainties. Wait for explicit approval before paid generation. The 15-second edit can require more than 15 seconds of raw footage. A model change requires renewed approval.
+
+## Five approvals
+
 逐步使用[现场动作、节奏和动效检查](shot-review.md)。修改既有片段时回到最早受影响的节点。只改剪辑、速度、音效或图层时重新执行成片审查，原始回片和生成用量未变的部分保留原确认。
 
 每一步展示当次素材，说明下一步会做什么，然后等待用户明确同意。只在收到肯定答复后，运行 `python -m studio confirm work/item 阶段名 --reply "用户本次确认的原话"`。不要代答、预填、批量批准或复用旧同意。用户要求修改时先修改，再次展示。对方只问问题、没有回复或说继续讨论，都不代表批准。记录只用于本机审计，不能独立鉴定回复人身份。

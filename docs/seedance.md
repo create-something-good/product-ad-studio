@@ -1,5 +1,7 @@
 # 从实景图到 Seedance 成片
 
+Run the [first-use access check](approvals.md#first-use) before the first concept. `python -m studio setup new` checks local settings without calling Ark. Check the host's image editor separately.
+
 **[用户逐步确认](approvals.md)**　创意 → 分镜 → 首尾帧和用量 → 原始回片 → 审片版。每阶段等待明确确认。确认分镜后才生图，先看完整图片再确认付费生成。以下命令按阶段运行。
 
 ## 1. 组建工程

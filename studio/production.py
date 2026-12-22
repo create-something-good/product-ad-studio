@@ -1,6 +1,5 @@
 """Run the whole approved shot list, with a read-only default and resumable jobs."""
 import json
-import os
 import re
 from argparse import Namespace
 from .ark import generate, reference, seconds
@@ -54,8 +53,6 @@ def produce(folder, p, args):
         for job, shot in zip(jobs, p["shots"]):
             if job.submit:
                 before_submit(folder, p, shot, job.take)
-    if pending and not (os.environ.get("ARK_API_KEY") and os.environ.get("ARK_MODEL")):
-        raise ValueError("Set ARK_API_KEY and ARK_MODEL in the calling process")
     for job in jobs:
         if job.submit:
             generate(folder, p, job)

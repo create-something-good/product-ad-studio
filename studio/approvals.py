@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timezone
 from .core import digest, framing_totals, required, save
 from .lineage import local, verify_take
+from .access import require_access
 
 STAGES = ("concept", "storyboard", "images", "takes", "cut")
 
@@ -111,5 +112,6 @@ def check(folder, p, stage, record=None):
 
 def before_submit(folder, p, shot, take):
     check(folder, p, "images")
+    require_access("new")
     if os.environ.get("ARK_MODEL") != p["model"] or take != shot.get("take", "v1"):
         raise ValueError("Only the approved model and take may be submitted")

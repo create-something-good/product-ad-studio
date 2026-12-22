@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from .core import FPS, ROOT, board, project, save
 from .ark import generate
+from .access import guidance
 from .render import render
 from .production import produce
 from .direction import prepare
@@ -15,6 +16,8 @@ from .approvals import check, STAGES
 def main():
     cli = argparse.ArgumentParser(description="15-second product ad studio")
     sub = cli.add_subparsers(dest="command", required=True)
+    setup = sub.add_parser("setup", help="Explain API needs offline, without printing secrets")
+    setup.add_argument("mode", choices=("new", "local", "resume"), nargs="?", default="new")
     for name in ("init", "plan", "render", "generate", "produce", "keyframes", "confirm", "gate", "audit", "deliver"):
         cmd = sub.add_parser(name)
         cmd.add_argument("folder", type=Path)
@@ -48,6 +51,9 @@ def main():
             group.add_argument("--resume", action="store_true")
             cmd.add_argument("--wait", type=int, default=120)
     args = cli.parse_args()
+    if args.command == "setup":
+        print(guidance(args.mode))
+        return
     folder = args.folder.resolve()
     if args.command == "init":
         if folder.exists():
@@ -59,6 +65,7 @@ def main():
                 folder / "project.json",
             )
         else:
+            print(guidance("new"), file=sys.stderr)
             shots = []
             for sid, n, beat in (
                 ("context", 90, "使用场景"),
